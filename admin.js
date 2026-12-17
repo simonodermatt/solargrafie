@@ -6,11 +6,14 @@ const supabaseClient = supabase.createClient(
 
 // DOM Elemente (Tabs)
 const tabBtnSolargrafien = document.getElementById("tab-btn-solargrafien");
+const tabBtnGuide = document.getElementById("tab-btn-guide");
 const tabBtnTranslations = document.getElementById("tab-btn-translations");
 const tabBtnUsers = document.getElementById("tab-btn-users");
 const tabSolargrafien = document.getElementById("tab-solargrafien");
+const tabGuide = document.getElementById("tab-guide");
 const tabTranslations = document.getElementById("tab-translations");
 const tabUsers = document.getElementById("tab-users");
+const adminLangSelect = document.getElementById("admin-lang-select");
 
 // Countries tab elements
 const tabCountries = document.getElementById("panel-countries");
@@ -34,13 +37,230 @@ const btnLogout = document.getElementById("btn-logout");
 // Translations & Localization
 // ----------------------------------------------------
 window.adminTranslations = {
-  de: { admin_tab_countries: "Länder" },
-  en: { admin_tab_countries: "Countries" },
-  fr: { admin_tab_countries: "Pays" },
-  it: { admin_tab_countries: "Paesi" },
-  uk: { admin_tab_countries: "Країни" },
-  ru: { admin_tab_countries: "Страны" },
-  es: { admin_tab_countries: "Países" },
+  "de": {
+    "admin_tab_countries": "Länder",
+    "admin_tab_guide": "Anleitung",
+    "admin_guide_title": "Anleitung: Neue Solargrafien erfassen",
+    "admin_guide_intro": "Kurze Schritt-für-Schritt-Hilfe für Mitwirkende – so erfasst du neue Einträge sauber und vollständig.",
+    "admin_guide_step1_title": "Neuen Eintrag anlegen & Pflichtfelder",
+    "admin_guide_step1_b1": "Im Bereich «Solargrafien» auf «Neu» klicken, um ein leeres Formular zu öffnen.",
+    "admin_guide_step1_b2": "Titel, Standort (Breiten-/Längengrad) und «Datum Placed» sind Pflichtfelder.",
+    "admin_guide_step2_title": "Standort genau setzen",
+    "admin_guide_step2_b1": "Klicke auf «Auf Karte wählen», suche die Adresse oder setze den Pin direkt auf der Karte und übernimm die Position.",
+    "admin_guide_step2_b2": "Tipp für Privatsphäre: Bei privaten Orten (z.B. eigener Balkon) die Position leicht versetzt setzen.",
+    "admin_guide_step3_title": "Zeitraum & Status",
+    "admin_guide_step3_b1": "«Datum Placed» = Tag, an dem die Dose aufgehängt wurde; «Datum Opened» = Tag der Abnahme.",
+    "admin_guide_step3_b2": "«Datum Opened» darf nicht vor «Datum Placed» liegen.",
+    "admin_guide_step3_b3": "Solange die Dose noch hängt, «Datum Opened» einfach leer lassen – der Eintrag erscheint dann als aktiv.",
+    "admin_guide_step4_title": "Bilder hochladen",
+    "admin_guide_step4_b1": "Hauptbild (finaler Scan), Dokumentations-Foto (Dose vor Ort) und optional Roh-Scan (RAW).",
+    "admin_guide_step4_b2": "Erlaubte Formate: JPG, PNG, WebP oder TIFF.",
+    "admin_guide_step4_b3": "Ein Vorschaubild (Thumbnail) für die Karte wird beim Speichern automatisch erzeugt.",
+    "admin_guide_step5_title": "Owner & Kamera-Details",
+    "admin_guide_step5_b1": "Owner muss ein @ enthalten (z.B. @instagram oder name@domain.ch) und mit Enter bestätigt werden.",
+    "admin_guide_step5_b2": "Kamera (z.B. Getränkedose), Fotopapier, Kommentar Status und Notizen nach Bedarf ergänzen.",
+    "admin_guide_step6_title": "Sonnen- & Wetter-Daten berechnen",
+    "admin_guide_step6_b1": "Sobald Standort, «Datum Placed» und «Datum Opened» ausgefüllt sind, auf «Daten automatisch berechnen» klicken.",
+    "admin_guide_step6_b2": "Belichtungstage, bewölkte Tage, sichtbare Bögen sowie max./min. Sonnenhöhe werden automatisch berechnet.",
+    "admin_guide_step6_b3": "Danach unten rechts auf «Speichern» klicken, damit die Werte übernommen werden.",
+    "admin_guide_warn_title": "Worauf besonders achten?",
+    "admin_guide_warn_b1": "Lade nur Bilder hoch, an denen du die Rechte besitzt bzw. für die eine Einwilligung vorliegt.",
+    "admin_guide_warn_b2": "Alle Angaben im Feld «Owner» sind öffentlich auf der Karte sichtbar – keine privaten Daten eintragen, die nicht öffentlich sein sollen.",
+    "admin_guide_warn_b3": "Mit der Rolle «Erfasser» kannst du nur deine eigenen Einträge bearbeiten oder löschen.",
+    "admin_guide_warn_b4": "Nach jeder Änderung unbedingt auf «Speichern» klicken und die Darstellung kurz auf der Karte prüfen."
+  },
+  "en": {
+    "admin_tab_countries": "Countries",
+    "admin_tab_guide": "Guide",
+    "admin_guide_title": "Guide: Adding New Solargraphs",
+    "admin_guide_intro": "Quick step-by-step guide for contributors – how to enter new records cleanly and completely.",
+    "admin_guide_step1_title": "Create New Entry & Required Fields",
+    "admin_guide_step1_b1": "In the \"Solargraphs\" tab, click \"New\" to open an empty form.",
+    "admin_guide_step1_b2": "Title, location (latitude/longitude) and \"Date Placed\" are required fields.",
+    "admin_guide_step2_title": "Set Location Accurately",
+    "admin_guide_step2_b1": "Click \"Select on map\", search for an address or place the pin directly on the map and confirm the position.",
+    "admin_guide_step2_b2": "Privacy tip: For private locations (e.g. your own balcony), place the pin slightly offset.",
+    "admin_guide_step3_title": "Time Period & Status",
+    "admin_guide_step3_b1": "\"Date Placed\" = day the camera can was installed; \"Date Opened\" = day it was collected.",
+    "admin_guide_step3_b2": "\"Date Opened\" must not be earlier than \"Date Placed\".",
+    "admin_guide_step3_b3": "While the camera is still exposed, leave \"Date Opened\" empty – the entry will appear as active.",
+    "admin_guide_step4_title": "Upload Images",
+    "admin_guide_step4_b1": "Main image (final scan), documentation photo (camera on site), and optional raw scan (RAW).",
+    "admin_guide_step4_b2": "Allowed formats: JPG, PNG, WebP or TIFF.",
+    "admin_guide_step4_b3": "A thumbnail preview for the map is generated automatically when saving.",
+    "admin_guide_step5_title": "Owner & Camera Details",
+    "admin_guide_step5_b1": "Owner must contain an @ (e.g. @instagram or name@domain.ch) and be confirmed with Enter.",
+    "admin_guide_step5_b2": "Add camera type (e.g. beverage can), photo paper, comment status and notes as needed.",
+    "admin_guide_step6_title": "Calculate Sun & Weather Data",
+    "admin_guide_step6_b1": "Once location, \"Date Placed\" and \"Date Opened\" are filled in, click \"Calculate data automatically\".",
+    "admin_guide_step6_b2": "Exposure days, cloudy days, visible arcs and max/min sun altitude are calculated automatically.",
+    "admin_guide_step6_b3": "Then click \"Save\" at the bottom right so the calculated values are stored.",
+    "admin_guide_warn_title": "Important Things to Keep in Mind",
+    "admin_guide_warn_b1": "Only upload images for which you hold the rights or have explicit permission.",
+    "admin_guide_warn_b2": "Everything entered in \"Owner\" is publicly visible on the map – do not enter private details you do not want shared.",
+    "admin_guide_warn_b3": "With the \"Contributor\" (erfasser) role, you can only edit or delete your own entries.",
+    "admin_guide_warn_b4": "Always click \"Save\" after making changes and briefly verify how the entry looks on the map."
+  },
+  "fr": {
+    "admin_tab_countries": "Pays",
+    "admin_tab_guide": "Guide",
+    "admin_guide_title": "Guide : Ajouter de nouvelles solargraphies",
+    "admin_guide_intro": "Guide étape par étape pour les contributeurs – comment saisir de nouvelles entrées proprement et complètement.",
+    "admin_guide_step1_title": "Créer une entrée et champs obligatoires",
+    "admin_guide_step1_b1": "Dans l'onglet « Solargraphies », cliquez sur « Nouveau » pour ouvrir un formulaire vide.",
+    "admin_guide_step1_b2": "Le titre, la position (latitude/longitude) et la « Date Placed » sont obligatoires.",
+    "admin_guide_step2_title": "Définir l'emplacement précisément",
+    "admin_guide_step2_b1": "Cliquez sur « Choisir sur la carte », recherchez l'adresse ou placez le repère directement sur la carte puis validez.",
+    "admin_guide_step2_b2": "Conseil confidentialité : pour les lieux privés (p. ex. votre balcon), décalez légèrement le repère.",
+    "admin_guide_step3_title": "Période et statut",
+    "admin_guide_step3_b1": "« Date Placed » = jour d'installation de la boîte ; « Date Opened » = jour de récupération.",
+    "admin_guide_step3_b2": "La « Date Opened » ne peut pas être antérieure à la « Date Placed ».",
+    "admin_guide_step3_b3": "Tant que la boîte est encore en place, laissez « Date Opened » vide : l'entrée apparaîtra comme active.",
+    "admin_guide_step4_title": "Téléverser des images",
+    "admin_guide_step4_b1": "Image principale (scan final), photo documentaire (boîte sur place) et scan brut (RAW) en option.",
+    "admin_guide_step4_b2": "Formats autorisés : JPG, PNG, WebP ou TIFF.",
+    "admin_guide_step4_b3": "Une miniature d'aperçu pour la carte est générée automatiquement lors de l'enregistrement.",
+    "admin_guide_step5_title": "Propriétaire et détails de la caméra",
+    "admin_guide_step5_b1": "Le champ Owner doit contenir un @ (p. ex. @instagram ou nom@domaine.ch) et être validé avec Entrée.",
+    "admin_guide_step5_b2": "Complétez le type de caméra (p. ex. canette), le papier photo, le statut de commentaire et les notes selon besoin.",
+    "admin_guide_step6_title": "Calculer les données solaires et météo",
+    "admin_guide_step6_b1": "Une fois la position, « Date Placed » et « Date Opened » renseignées, cliquez sur « Calculer automatiquement ».",
+    "admin_guide_step6_b2": "Les jours d'exposition, jours nuageux, arcs visibles et hauteurs solaires max/min sont calculés automatiquement.",
+    "admin_guide_step6_b3": "Cliquez ensuite sur « Enregistrer » en bas à droite pour sauvegarder les valeurs.",
+    "admin_guide_warn_title": "Points importants à respecter",
+    "admin_guide_warn_b1": "Ne téléversez que des images dont vous détenez les droits ou pour lesquelles vous avez l'autorisation.",
+    "admin_guide_warn_b2": "Toutes les informations du champ « Owner » sont visibles publiquement sur la carte : n'y saisissez pas de données privées.",
+    "admin_guide_warn_b3": "Avec le rôle « Contributeur » (erfasser), vous ne pouvez modifier ou supprimer que vos propres entrées.",
+    "admin_guide_warn_b4": "Après chaque modification, cliquez sur « Enregistrer » et vérifiez brièvement le rendu sur la carte."
+  },
+  "it": {
+    "admin_tab_countries": "Paesi",
+    "admin_tab_guide": "Guida",
+    "admin_guide_title": "Guida: Inserire nuove solargrafie",
+    "admin_guide_intro": "Breve guida passo passo per i collaboratori: come inserire nuovi dati in modo pulito e completo.",
+    "admin_guide_step1_title": "Creare un nuovo elemento e campi obbligatori",
+    "admin_guide_step1_b1": "Nella sezione «Solargrafie», clicca su «Nuovo» per aprire un modulo vuoto.",
+    "admin_guide_step1_b2": "Titolo, posizione (latitudine/longitudine) e «Data Placed» sono campi obbligatori.",
+    "admin_guide_step2_title": "Impostare la posizione con precisione",
+    "admin_guide_step2_b1": "Clicca su «Scegli sulla mappa», cerca l'indirizzo o posiziona il segnaposto direttamente sulla mappa e conferma.",
+    "admin_guide_step2_b2": "Consiglio per la privacy: per luoghi privati (es. il proprio balcone), sposta leggermente il segnaposto.",
+    "admin_guide_step3_title": "Periodo e stato",
+    "admin_guide_step3_b1": "«Data Placed» = giorno in cui è stata posizionata la lattina; «Data Opened» = giorno del ritiro.",
+    "admin_guide_step3_b2": "«Data Opened» non può essere precedente a «Data Placed».",
+    "admin_guide_step3_b3": "Finché la lattina è ancora esposta, lascia vuoto «Data Opened»: l'elemento apparirà come attivo.",
+    "admin_guide_step4_title": "Caricare le immagini",
+    "admin_guide_step4_b1": "Immagine principale (scansione finale), foto documentativa (lattina sul posto) e scansione grezza (RAW) opzionale.",
+    "admin_guide_step4_b2": "Formati consentiti: JPG, PNG, WebP o TIFF.",
+    "admin_guide_step4_b3": "Una miniatura di anteprima per la mappa viene generata automaticamente al salvataggio.",
+    "admin_guide_step5_title": "Proprietario e dettagli fotocamera",
+    "admin_guide_step5_b1": "Il campo Owner deve contenere una @ (es. @instagram o nome@dominio.ch) ed essere confermato con Invio.",
+    "admin_guide_step5_b2": "Aggiungi fotocamera (es. lattina), carta fotografica, stato commento e note secondo necessità.",
+    "admin_guide_step6_title": "Calcolare i dati solari e meteo",
+    "admin_guide_step6_b1": "Una volta inseriti posizione, «Data Placed» e «Data Opened», clicca su «Calcola dati automaticamente».",
+    "admin_guide_step6_b2": "Giorni di esposizione, giorni nuvolosi, archi visibili e altezza solare max/min vengono calcolati automaticamente.",
+    "admin_guide_step6_b3": "Poi clicca su «Salva» in basso a destra per salvare i valori calcolati.",
+    "admin_guide_warn_title": "Aspetti importanti da ricordare",
+    "admin_guide_warn_b1": "Carica solo immagini di cui detieni i diritti o per le quali hai il consenso.",
+    "admin_guide_warn_b2": "Tutti i dati nel campo «Owner» sono visibili pubblicamente sulla mappa: non inserire dati privati indesiderati.",
+    "admin_guide_warn_b3": "Con il ruolo «Collaboratore» (erfasser) puoi modificare o eliminare solo i tuoi inserimenti.",
+    "admin_guide_warn_b4": "Dopo ogni modifica clicca sempre su «Salva» e controlla brevemente il risultato sulla mappa."
+  },
+  "uk": {
+    "admin_tab_countries": "Країни",
+    "admin_tab_guide": "Інструкція",
+    "admin_guide_title": "Інструкція: Додавання нових соларографій",
+    "admin_guide_intro": "Коротка покрокова інструкція для учасників — як охайно та повно вносити нові записи.",
+    "admin_guide_step1_title": "Створення запису та обов’язкові поля",
+    "admin_guide_step1_b1": "У розділі «Соларографії» натисніть «Новий», щоб відкрити порожню форму.",
+    "admin_guide_step1_b2": "Назва, місцезнаходження (широта/довгота) та «Дата встановлення» є обов’язковими полями.",
+    "admin_guide_step2_title": "Точне визначення локації",
+    "admin_guide_step2_b1": "Натисніть «Вибрати на карті», знайдіть адресу або поставте мітку безпосередньо на карті та підтвердіть позицію.",
+    "admin_guide_step2_b2": "Порада щодо приватності: для приватних місць (наприклад, власного балкона) трохи зміщуйте мітку.",
+    "admin_guide_step3_title": "Період експозиції та статус",
+    "admin_guide_step3_b1": "«Дата встановлення» — день розміщення камери; «Дата відкриття» — день її зняття.",
+    "admin_guide_step3_b2": "«Дата відкриття» не може бути раніше за «Дату встановлення».",
+    "admin_guide_step3_b3": "Поки камера ще експонується, залиште «Дату відкриття» порожньою — запис відображатиметься як активний.",
+    "admin_guide_step4_title": "Завантаження зображень",
+    "admin_guide_step4_b1": "Головне зображення (фінальний скан), фото місця встановлення (банка на місці) та опціонально сирий скан (RAW).",
+    "admin_guide_step4_b2": "Дозволені формати: JPG, PNG, WebP або TIFF.",
+    "admin_guide_step4_b3": "Мініатюра для карти створюється автоматично під час збереження.",
+    "admin_guide_step5_title": "Власник та деталі камери",
+    "admin_guide_step5_b1": "Поле «Owner» має містити символ @ (напр. @instagram або name@domain.ch) і підтверджуватися клавішею Enter.",
+    "admin_guide_step5_b2": "За потреби додайте опис камери (напр. бляшанка), фотопапір, статус коментаря та нотатки.",
+    "admin_guide_step6_title": "Розрахунок сонячних і погодних даних",
+    "admin_guide_step6_b1": "Коли локація, «Дата встановлення» та «Дата відкриття» заповнені, натисніть «Розрахувати дані автоматично».",
+    "admin_guide_step6_b2": "Дні експозиції, хмарні дні, видимі дуги та макс./мін. висота сонця обчислюються автоматично.",
+    "admin_guide_step6_b3": "Після цього натисніть «Зберегти» внизу праворуч, щоб зберегти обчислені значення.",
+    "admin_guide_warn_title": "На що особливо звернути увагу?",
+    "admin_guide_warn_b1": "Завантажуйте лише ті зображення, на які ви маєте права або згоду автора.",
+    "admin_guide_warn_b2": "Усі дані в полі «Owner» є публічно видимими на карті — не вказуйте приватну інформацію, яку не хочете публікувати.",
+    "admin_guide_warn_b3": "З роллю «Учасник» (erfasser) ви можете редагувати або видаляти лише власні записи.",
+    "admin_guide_warn_b4": "Після кожної зміни обов’язково натискайте «Зберегти» та коротко перевіряйте запис на карті."
+  },
+  "ru": {
+    "admin_tab_countries": "Страны",
+    "admin_tab_guide": "Инструкция",
+    "admin_guide_title": "Инструкция: Добавление новых соларографий",
+    "admin_guide_intro": "Краткая пошаговая инструкция для участников — как аккуратно и полно вносить новые записи.",
+    "admin_guide_step1_title": "Создание записи и обязательные поля",
+    "admin_guide_step1_b1": "В разделе «Соларографии» нажмите «Новый», чтобы открыть пустую форму.",
+    "admin_guide_step1_b2": "Название, местоположение (широта/долгота) и «Дата установки» являются обязательными полями.",
+    "admin_guide_step2_title": "Точное указание местоположения",
+    "admin_guide_step2_b1": "Нажмите «Выбрать на карте», найдите адрес или поставьте метку прямо на карте и подтвердите позицию.",
+    "admin_guide_step2_b2": "Совет по приватности: для частных мест (например, собственного балкона) слегка смещайте метку.",
+    "admin_guide_step3_title": "Период экспозиции и статус",
+    "admin_guide_step3_b1": "«Дата установки» — день размещения камеры; «Дата открытия» — день её снятия.",
+    "admin_guide_step3_b2": "«Дата открытия» не может быть раньше «Даты установки».",
+    "admin_guide_step3_b3": "Пока камера ещё экспонируется, оставьте «Дату открытия» пустой — запись будет отображаться как активная.",
+    "admin_guide_step4_title": "Загрузка изображений",
+    "admin_guide_step4_b1": "Основное изображение (финальный скан), фото места установки (банка на месте) и опционально исходный скан (RAW).",
+    "admin_guide_step4_b2": "Разрешённые форматы: JPG, PNG, WebP или TIFF.",
+    "admin_guide_step4_b3": "Миниатюра для карты создаётся автоматически при сохранении.",
+    "admin_guide_step5_title": "Владелец и детали камеры",
+    "admin_guide_step5_b1": "Поле «Owner» должно содержать символ @ (напр. @instagram или name@domain.ch) и подтверждаться клавишей Enter.",
+    "admin_guide_step5_b2": "При необходимости добавьте описание камеры (напр. банка), фотобумагу, статус комментария и заметки.",
+    "admin_guide_step6_title": "Расчёт солнечных и погодных данных",
+    "admin_guide_step6_b1": "Когда локация, «Дата установки» и «Дата открытия» заполнены, нажмите «Рассчитать данные автоматически».",
+    "admin_guide_step6_b2": "Дни экспозиции, облачные дни, видимые дуги и макс./мин. высота солнца вычисляются автоматически.",
+    "admin_guide_step6_b3": "Затем нажмите «Сохранить» внизу справа, чтобы сохранить вычисленные значения.",
+    "admin_guide_warn_title": "На что особенно обратить внимание?",
+    "admin_guide_warn_b1": "Загружайте только те изображения, на которые у вас есть права или согласие автора.",
+    "admin_guide_warn_b2": "Все данные в поле «Owner» публично видны на карте — не указывайте личные данные, которые не должны быть открытыми.",
+    "admin_guide_warn_b3": "С ролью «Участник» (erfasser) вы можете редактировать или удалять только собственные записи.",
+    "admin_guide_warn_b4": "После каждого изменения обязательно нажимайте «Сохранить» и проверяйте отображение на карте."
+  },
+  "es": {
+    "admin_tab_countries": "Países",
+    "admin_tab_guide": "Guía",
+    "admin_guide_title": "Guía: Registrar nuevas solarigrafías",
+    "admin_guide_intro": "Guía rápida paso a paso para colaboradores: cómo registrar nuevas entradas de forma limpia y completa.",
+    "admin_guide_step1_title": "Crear nueva entrada y campos obligatorios",
+    "admin_guide_step1_b1": "En la sección «Solarigrafías», haz clic en «Nuevo» para abrir un formulario vacío.",
+    "admin_guide_step1_b2": "El título, la ubicación (latitud/longitud) y la «Fecha Placed» son campos obligatorios.",
+    "admin_guide_step2_title": "Establecer la ubicación con precisión",
+    "admin_guide_step2_b1": "Haz clic en «Elegir en el mapa», busca la dirección o coloca el marcador directamente en el mapa y confirma la posición.",
+    "admin_guide_step2_b2": "Consejo de privacidad: en lugares privados (p. ej. tu balcón), coloca el marcador ligeramente desplazado.",
+    "admin_guide_step3_title": "Período y estado",
+    "admin_guide_step3_b1": "«Fecha Placed» = día en que se colocó la lata; «Fecha Opened» = día en que se retiró.",
+    "admin_guide_step3_b2": "«Fecha Opened» no puede ser anterior a «Fecha Placed».",
+    "admin_guide_step3_b3": "Mientras la lata siga colocada, deja vacía «Fecha Opened»: la entrada aparecerá como activa.",
+    "admin_guide_step4_title": "Subir imágenes",
+    "admin_guide_step4_b1": "Imagen principal (escaneo final), foto de documentación (lata en el lugar) y escaneo sin procesar (RAW) opcional.",
+    "admin_guide_step4_b2": "Formatos permitidos: JPG, PNG, WebP o TIFF.",
+    "admin_guide_step4_b3": "Al guardar se genera automáticamente una miniatura de vista previa para el mapa.",
+    "admin_guide_step5_title": "Propietario y detalles de la cámara",
+    "admin_guide_step5_b1": "El campo Owner debe contener una @ (p. ej. @instagram o nombre@dominio.ch) y confirmarse con Enter.",
+    "admin_guide_step5_b2": "Completa la cámara (p. ej. lata), el papel fotográfico, el estado de comentario y las notas según sea necesario.",
+    "admin_guide_step6_title": "Calcular datos solares y meteorológicos",
+    "admin_guide_step6_b1": "Una vez completados la ubicación, «Fecha Placed» y «Fecha Opened», haz clic en «Calcular datos automáticamente».",
+    "admin_guide_step6_b2": "Los días de exposición, días nublados, arcos visibles y la altura solar máx./mín. se calculan automáticamente.",
+    "admin_guide_step6_b3": "Después haz clic en «Guardar» abajo a la derecha para conservar los valores.",
+    "admin_guide_warn_title": "¿Qué tener especialmente en cuenta?",
+    "admin_guide_warn_b1": "Sube únicamente imágenes de las que poseas los derechos o cuentes con permiso.",
+    "admin_guide_warn_b2": "Todo lo que escribas en «Owner» es visible públicamente en el mapa: no introduzcas datos privados.",
+    "admin_guide_warn_b3": "Con el rol «Colaborador» (erfasser) solo puedes editar o eliminar tus propias entradas.",
+    "admin_guide_warn_b4": "Después de cada cambio, haz clic en «Guardar» y comprueba brevemente cómo se ve en el mapa."
+  }
 };
 const supportedLangs = ["de", "en", "fr", "it", "uk", "ru", "es"];
 
@@ -118,6 +338,21 @@ function applyAdminTranslations() {
   if (mapSearchInput && dict["admin_map_placeholder"]) {
     mapSearchInput.placeholder = dict["admin_map_placeholder"];
   }
+
+  if (adminLangSelect && adminLangSelect.value !== currentLang) {
+    adminLangSelect.value = currentLang;
+  }
+  document.documentElement.lang = currentLang;
+}
+
+if (adminLangSelect) {
+  adminLangSelect.addEventListener("change", () => {
+    const nextLang = adminLangSelect.value;
+    if (supportedLangs.includes(nextLang)) {
+      localStorage.setItem("app_lang", nextLang);
+      applyAdminTranslations();
+    }
+  });
 }
 
 function tr(key, fallback) {
@@ -177,14 +412,28 @@ async function updateUI(session) {
       currentUserRole = data.rolle; // 'superadmin' oder 'erfasser'
 
       // Permissions für Tabs
+      const mobileBtnTranslations = document.getElementById(
+        "mobile-btn-translations",
+      );
+      const mobileBtnUsers = document.getElementById("mobile-btn-users");
+      const mobileBtnCountries = document.getElementById(
+        "mobile-btn-countries",
+      );
       if (currentUserRole === "erfasser") {
         tabBtnTranslations.classList.add("hidden");
         tabBtnUsers.classList.add("hidden");
         if (tabBtnCountries) tabBtnCountries.classList.add("hidden");
+        if (mobileBtnTranslations) mobileBtnTranslations.classList.add("hidden");
+        if (mobileBtnUsers) mobileBtnUsers.classList.add("hidden");
+        if (mobileBtnCountries) mobileBtnCountries.classList.add("hidden");
       } else {
         tabBtnTranslations.classList.remove("hidden");
         tabBtnUsers.classList.remove("hidden");
         if (tabBtnCountries) tabBtnCountries.classList.remove("hidden");
+        if (mobileBtnTranslations)
+          mobileBtnTranslations.classList.remove("hidden");
+        if (mobileBtnUsers) mobileBtnUsers.classList.remove("hidden");
+        if (mobileBtnCountries) mobileBtnCountries.classList.remove("hidden");
       }
 
       loadingContainer.classList.add("hidden");
@@ -1392,20 +1641,26 @@ function switchTab(tabId) {
   updateMobileNav(tabId);
   // Hide alle Tabs
   tabSolargrafien.classList.add("hidden");
+  if (tabGuide) tabGuide.classList.add("hidden");
   tabTranslations.classList.add("hidden");
   tabUsers.classList.add("hidden");
-  if(tabCountries) tabCountries.classList.add("hidden");
+  if (tabCountries) tabCountries.classList.add("hidden");
 
   // Reset Buttons
   tabBtnSolargrafien.classList.replace("btn", "btn-secondary");
+  if (tabBtnGuide) tabBtnGuide.classList.replace("btn", "btn-secondary");
   tabBtnTranslations.classList.replace("btn", "btn-secondary");
   tabBtnUsers.classList.replace("btn", "btn-secondary");
-  if(tabBtnCountries) tabBtnCountries.classList.replace("btn", "btn-secondary");
+  if (tabBtnCountries) tabBtnCountries.classList.replace("btn", "btn-secondary");
 
   if (tabId === "solargrafien") {
     tabSolargrafien.classList.remove("hidden");
     tabBtnSolargrafien.classList.replace("btn-secondary", "btn");
     loadSolargrafien();
+  } else if (tabId === "guide") {
+    if (tabGuide) tabGuide.classList.remove("hidden");
+    if (tabBtnGuide) tabBtnGuide.classList.replace("btn-secondary", "btn");
+    applyAdminTranslations();
   } else if (tabId === "translations") {
     tabTranslations.classList.remove("hidden");
     tabBtnTranslations.classList.replace("btn-secondary", "btn");
@@ -1422,6 +1677,9 @@ function switchTab(tabId) {
 }
 
 tabBtnSolargrafien.addEventListener("click", () => switchTab("solargrafien"));
+if (tabBtnGuide) {
+  tabBtnGuide.addEventListener("click", () => switchTab("guide"));
+}
 tabBtnTranslations.addEventListener("click", () => switchTab("translations"));
 tabBtnUsers.addEventListener("click", () => switchTab("users"));
 if (tabBtnCountries) {
