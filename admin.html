@@ -352,6 +352,133 @@
         color: var(--color-text-main);
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
       }
+
+      /* Admin Guide Tab & Language Switcher */
+      .admin-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .admin-header-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .admin-lang-select {
+        background: var(--color-surface);
+        color: var(--color-text-main);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 0.85rem;
+        font-family: var(--font-body);
+        cursor: pointer;
+      }
+
+      .admin-lang-select:focus {
+        outline: none;
+        border-color: var(--color-primary);
+      }
+
+      .guide-container {
+        max-width: 960px;
+        padding-bottom: 40px;
+      }
+
+      .guide-intro {
+        color: var(--color-text-muted);
+        margin-top: 6px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+
+      .guide-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .guide-card {
+        background: var(--color-surface);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+
+      .guide-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .guide-step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: var(--color-primary);
+        font-family: var(--font-head);
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .guide-card h3 {
+        margin: 0;
+        font-family: var(--font-head);
+        font-size: 1.02rem;
+        color: var(--color-text-main);
+      }
+
+      .guide-card ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--color-text-muted);
+        line-height: 1.55;
+        font-size: 0.92rem;
+      }
+
+      .guide-card li + li {
+        margin-top: 6px;
+      }
+
+      .guide-warning-card {
+        background: rgba(245, 158, 11, 0.08);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+
+      .guide-warning-card h3 {
+        margin: 0 0 10px 0;
+        font-family: var(--font-head);
+        font-size: 1.05rem;
+        color: #fbbf24;
+      }
+
+      .guide-warning-card ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--color-text-main);
+        line-height: 1.6;
+        font-size: 0.93rem;
+      }
+
+      .guide-warning-card li + li {
+        margin-top: 6px;
+      }
     </style>
   </head>
   <body>
@@ -436,6 +563,9 @@
             <button class="btn" id="tab-btn-solargrafien" type="button">
               <span data-i18n="admin_tab_solargrafien">Solargrafien</span>
             </button>
+            <button class="btn btn-secondary" id="tab-btn-guide" type="button">
+              <span data-i18n="admin_tab_guide">Anleitung</span>
+            </button>
             <button
               class="btn btn-secondary"
               id="tab-btn-translations"
@@ -481,14 +611,7 @@
           </div>
         </nav>
         <div class="admin-main-content">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 24px;
-            "
-          >
+          <div class="admin-header-bar">
             <h1
               data-i18n="admin_title_main"
               style="
@@ -499,8 +622,24 @@
             >
               Admin Bereich
             </h1>
-            <div class="user-info">
-              Eingeloggt als: <span class="user-email" id="user-email"></span>
+            <div class="admin-header-controls">
+              <select
+                aria-label="Sprache wählen"
+                autocomplete="off"
+                class="admin-lang-select"
+                id="admin-lang-select"
+              >
+                <option value="de">DE</option>
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="it">IT</option>
+                <option value="uk">UK</option>
+                <option value="ru">RU</option>
+                <option value="es">ES</option>
+              </select>
+              <div class="user-info">
+                Eingeloggt als: <span class="user-email" id="user-email"></span>
+              </div>
             </div>
           </div>
           <div
@@ -1595,6 +1734,142 @@
                 </form>
               </div>
             </div>
+            <div class="hidden" id="tab-guide">
+              <div class="admin-section guide-container">
+                <h2 data-i18n="admin_guide_title" style="margin-top: 0">
+                  Anleitung: Neue Solargrafien erfassen
+                </h2>
+                <p class="guide-intro" data-i18n="admin_guide_intro">
+                  Kurze Schritt-für-Schritt-Hilfe für Mitwirkende – so erfasst du neue Einträge sauber und vollständig.
+                </p>
+                <div class="guide-grid">
+                  <div class="guide-card">
+                    <div class="guide-card-header">
+                      <span class="guide-step-num">1</span>
+                      <h3 data-i18n="admin_guide_step1_title">
+                        Neuen Eintrag anlegen &amp; Pflichtfelder
+                      </h3>
+                    </div>
+                    <ul>
+                      <li data-i18n="admin_guide_step1_b1">
+                        Im Bereich «Solargrafien» auf «Neu» klicken, um ein leeres Formular zu öffnen.
+                      </li>
+                      <li data-i18n="admin_guide_step1_b2">
+                        Titel, Standort (Breiten-/Längengrad) und «Datum Placed» sind Pflichtfelder.
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="guide-card">
+                    <div class="guide-card-header">
+                      <span class="guide-step-num">2</span>
+                      <h3 data-i18n="admin_guide_step2_title">
+                        Standort genau setzen
+                      </h3>
+                    </div>
+                    <ul>
+                      <li data-i18n="admin_guide_step2_b1">
+                        Klicke auf «Auf Karte wählen», suche die Adresse oder setze den Pin direkt auf der Karte und übernimm die Position.
+                      </li>
+                      <li data-i18n="admin_guide_step2_b2">
+                        Tipp für Privatsphäre: Bei privaten Orten (z.B. eigener Balkon) die Position leicht versetzt setzen.
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="guide-card">
+                    <div class="guide-card-header">
+                      <span class="guide-step-num">3</span>
+                      <h3 data-i18n="admin_guide_step3_title">
+                        Zeitraum &amp; Status
+                      </h3>
+                    </div>
+                    <ul>
+                      <li data-i18n="admin_guide_step3_b1">
+                        «Datum Placed» = Tag, an dem die Dose aufgehängt wurde; «Datum Opened» = Tag der Abnahme.
+                      </li>
+                      <li data-i18n="admin_guide_step3_b2">
+                        «Datum Opened» darf nicht vor «Datum Placed» liegen.
+                      </li>
+                      <li data-i18n="admin_guide_step3_b3">
+                        Solange die Dose noch hängt, «Datum Opened» einfach leer lassen – der Eintrag erscheint dann als aktiv.
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="guide-card">
+                    <div class="guide-card-header">
+                      <span class="guide-step-num">4</span>
+                      <h3 data-i18n="admin_guide_step4_title">
+                        Bilder hochladen
+                      </h3>
+                    </div>
+                    <ul>
+                      <li data-i18n="admin_guide_step4_b1">
+                        Hauptbild (finaler Scan), Dokumentations-Foto (Dose vor Ort) und optional Roh-Scan (RAW).
+                      </li>
+                      <li data-i18n="admin_guide_step4_b2">
+                        Erlaubte Formate: JPG, PNG, WebP oder TIFF.
+                      </li>
+                      <li data-i18n="admin_guide_step4_b3">
+                        Ein Vorschaubild (Thumbnail) für die Karte wird beim Speichern automatisch erzeugt.
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="guide-card">
+                    <div class="guide-card-header">
+                      <span class="guide-step-num">5</span>
+                      <h3 data-i18n="admin_guide_step5_title">
+                        Owner &amp; Kamera-Details
+                      </h3>
+                    </div>
+                    <ul>
+                      <li data-i18n="admin_guide_step5_b1">
+                        Owner muss ein @ enthalten (z.B. @instagram oder name@domain.ch) und mit Enter bestätigt werden.
+                      </li>
+                      <li data-i18n="admin_guide_step5_b2">
+                        Kamera (z.B. Getränkedose), Fotopapier, Kommentar Status und Notizen nach Bedarf ergänzen.
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="guide-card">
+                    <div class="guide-card-header">
+                      <span class="guide-step-num">6</span>
+                      <h3 data-i18n="admin_guide_step6_title">
+                        Sonnen- &amp; Wetter-Daten berechnen
+                      </h3>
+                    </div>
+                    <ul>
+                      <li data-i18n="admin_guide_step6_b1">
+                        Sobald Standort, «Datum Placed» und «Datum Opened» ausgefüllt sind, auf «Daten automatisch berechnen» klicken.
+                      </li>
+                      <li data-i18n="admin_guide_step6_b2">
+                        Belichtungstage, bewölkte Tage, sichtbare Bögen sowie max./min. Sonnenhöhe werden automatisch berechnet.
+                      </li>
+                      <li data-i18n="admin_guide_step6_b3">
+                        Danach unten rechts auf «Speichern» klicken, damit die Werte übernommen werden.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="guide-warning-card">
+                  <h3 data-i18n="admin_guide_warn_title">
+                    Worauf besonders achten?
+                  </h3>
+                  <ul>
+                    <li data-i18n="admin_guide_warn_b1">
+                      Lade nur Bilder hoch, an denen du die Rechte besitzt bzw. für die eine Einwilligung vorliegt.
+                    </li>
+                    <li data-i18n="admin_guide_warn_b2">
+                      Alle Angaben im Feld «Owner» sind öffentlich auf der Karte sichtbar – keine privaten Daten eintragen, die nicht öffentlich sein sollen.
+                    </li>
+                    <li data-i18n="admin_guide_warn_b3">
+                      Mit der Rolle «Erfasser» kannst du nur deine eigenen Einträge bearbeiten oder löschen.
+                    </li>
+                    <li data-i18n="admin_guide_warn_b4">
+                      Nach jeder Änderung unbedingt auf «Speichern» klicken und die Darstellung kurz auf der Karte prüfen.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1723,6 +1998,31 @@
             </svg>
             <span data-i18n="admin_tab_countries">Länder</span>
           </button>
+
+          <button
+            class="nav-item"
+            id="mobile-btn-guide"
+            onclick="switchTab('guide')"
+            type="button"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path
+                d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+              ></path>
+            </svg>
+            <span data-i18n="admin_tab_guide">Anleitung</span>
+          </button>
         </nav>
       </div>
     </div>
@@ -1802,6 +2102,6 @@
     </div>
     <!-- Admin Logik -->
     <script src="vendor/utif/UTIF.js"></script>
-    <script src="admin.js?v=2"></script>
+    <script src="admin.js?v=3"></script>
   </body>
 </html>
