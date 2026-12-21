@@ -1,11 +1,11 @@
-const CACHE_NAME = "solargrafie-cache-v3";
+const CACHE_NAME = "solargrafie-cache-v4";
 const MAX_CACHE_ITEMS = 50;
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./style.css",
   "./config.js",
-  "./logo.jpg",
+  "./logo.png",
   "./manifest.json",
   "./icon-192x192.png",
   "./icon-512x512.png",

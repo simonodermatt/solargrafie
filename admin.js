@@ -727,8 +727,8 @@ function renderList(data) {
         </div>
       </div>
       <div class="list-item-actions" style="display: flex; gap: 8px;">
-        <button class="btn btn-small btn-edit" data-id="${item.id}" ${disabledAttr} style="padding: 4px 8px; font-size: 0.75rem;">${escapeHtml(tr("admin_btn_edit", "Bearbeiten"))}</button>
-        <button class="btn btn-small btn-delete" data-id="${item.id}" ${disabledAttr} style="padding: 4px 8px; font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;" title="Löschen">
+        <button class="btn btn-small btn-edit" data-id="${escapeHtml(item.id)}" ${disabledAttr} style="padding: 4px 8px; font-size: 0.75rem;">${escapeHtml(tr("admin_btn_edit", "Bearbeiten"))}</button>
+        <button class="btn btn-small btn-delete" data-id="${escapeHtml(item.id)}" ${disabledAttr} style="padding: 4px 8px; font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171;" title="Löschen">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="3 6 5 6 21 6"></polyline>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -1031,7 +1031,8 @@ const resizeImage = (file, targetMaxSize = 1600) => {
         canvas.toBlob(
           (blob) => {
             if (blob) {
-              const newFile = new File([blob], file.name, {
+              const webpName = file.name.replace(/\.[^.]+$/, "") + ".webp";
+              const newFile = new File([blob], webpName, {
                 type: "image/webp",
               });
               resolve(newFile);
@@ -1299,35 +1300,55 @@ solargrafieForm.addEventListener("submit", async (e) => {
     }
   };
 
+  const MAX_UPLOAD_BYTES = 30 * 1024 * 1024; // 30 MB Sicherheitslimit
+  const ALLOWED_IMAGE_TYPES = new Set([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/tiff",
+  ]);
+
   const uploadImage = async (fileInputId, folder) => {
     const fileInput = document.getElementById(fileInputId);
     if (fileInput.files.length === 0) return null;
     let file = fileInput.files[0];
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9.]/g, "");
 
-    if (
+    const isTiffExt = /\.tiff?$/i.test(file.name || "");
+    if (!ALLOWED_IMAGE_TYPES.has(file.type) && !isTiffExt) {
+      throw new Error(
+        `Nicht unterstütztes Dateiformat (${file.type || file.name}). Erlaubt: JPG, PNG, WebP, TIFF.`,
+      );
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new Error("Datei zu groß (maximal 30 MB erlaubt).");
+    }
+
+    const originalName = file.name || "upload.webp";
+    const lastDot = originalName.lastIndexOf(".");
+    const baseRaw = lastDot > 0 ? originalName.slice(0, lastDot) : originalName;
+    const cleanBase =
+      baseRaw.replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_").slice(0, 80) ||
+      "image";
+
+    const isResizedField =
       fileInputId === "bild_haupt" ||
       fileInputId === "bild_doku" ||
-      fileInputId === "bild_raw"
-    ) {
-      try {
-        file = await resizeImage(file);
-      } catch (err) {
-        throw err;
-      }
+      fileInputId === "bild_raw";
+
+    if (isResizedField) {
+      file = await resizeImage(file);
     }
 
-    let extension = file.name ? file.name.split(".").pop() : "webp";
-    if (
-      (fileInputId === "bild_haupt" ||
-        fileInputId === "bild_doku" ||
-        fileInputId === "bild_raw") &&
-      !file.name
-    ) {
-      extension = "webp";
+    let extension = "webp";
+    if (!isResizedField && file.type !== "image/webp") {
+      const extFromName =
+        lastDot > 0
+          ? originalName.slice(lastDot + 1).toLowerCase().replace(/[^a-z0-9]/g, "")
+          : "";
+      extension = extFromName || "webp";
     }
 
-    const fileName = `${folder}/${Date.now()}_${cleanFileName.split(".")[0]}.${extension}`;
+    const fileName = `${folder}/${Date.now()}_${cleanBase}.${extension}`;
     const { data, error } = await supabaseClient.storage
       .from("solargrafien-bilder")
       .upload(fileName, file, { contentType: file.type });
@@ -1451,7 +1472,21 @@ solargrafieForm.addEventListener("submit", async (e) => {
   }
 });
 
-// 4. DELETE: Eintrag löschen
+// Extrahiert den Storage-Pfad aus einer öffentlichen Supabase-URL (nur eigener Bucket)
+function extractStoragePath(url, bucket = "solargrafien-bilder") {
+  if (!url || typeof url !== "string") return null;
+  const marker = `/storage/v1/object/public/${bucket}/`;
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const rawPath = url.substring(idx + marker.length).split("?")[0];
+  try {
+    return decodeURIComponent(rawPath) || null;
+  } catch (e) {
+    return rawPath || null;
+  }
+}
+
+// 4. DELETE: Eintrag (und zugehörige Bilder im Storage) löschen
 async function deleteSolargrafie(id) {
   if (
     !confirm(
@@ -1462,12 +1497,35 @@ async function deleteSolargrafie(id) {
   }
 
   try {
+    const existing = alleSolargrafien.find((s) => s.id == id);
+    const storagePaths = Array.from(
+      new Set(
+        [
+          existing?.bild_haupt,
+          existing?.bild_doku,
+          existing?.bild_raw,
+          existing?.bild_thumbnail,
+        ]
+          .map((u) => extractStoragePath(u))
+          .filter(Boolean),
+      ),
+    );
+
     const { error } = await supabaseClient
       .from("solargrafien")
       .delete()
       .eq("id", id);
 
     if (error) throw error;
+
+    if (storagePaths.length > 0) {
+      const { error: storageError } = await supabaseClient.storage
+        .from("solargrafien-bilder")
+        .remove(storagePaths);
+      if (storageError) {
+        console.warn("Storage-Cleanup unvollständig:", storageError.message);
+      }
+    }
 
     showMessage("Eintrag erfolgreich gelöscht.");
     loadSolargrafien();
@@ -2163,7 +2221,7 @@ function renderCountriesList(countries) {
     item.className = "list-item";
 
     let flagDisplay = escapeHtml(country.flag || "");
-    if (country.flag && country.flag.startsWith("http")) {
+    if (country.flag && country.flag.startsWith("https://")) {
       flagDisplay = `<img src="${escapeHtml(country.flag)}" alt="Flag" style="width: 20px; height: auto; vertical-align: middle; margin-right: 6px; border-radius: 2px;" />`;
     }
 

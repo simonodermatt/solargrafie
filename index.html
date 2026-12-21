@@ -1164,10 +1164,10 @@
 
         if (document.getElementById("pm-stats-active"))
           document.getElementById("pm-stats-active").innerText =
-            activeDict.statsActive || "Aktiv";
+            activeDict.statsActive || "Abgeschlossen";
         if (document.getElementById("pm-stats-ch"))
           document.getElementById("pm-stats-ch").innerText =
-            activeDict.statsStationsCh || "Stationen in CH";
+            activeDict.statsStationsCh || "Belichtungen";
         if (document.getElementById("pm-stats-record"))
           document.getElementById("pm-stats-record").innerText =
             activeDict.statsRecord || "Gesamt";
@@ -1319,12 +1319,10 @@
         if (!window.solargrafieDaten || window.solargrafieDaten.length === 0)
           return;
 
-        let activeCount = 0;
+        let completedCount = 0;
         let totalDays = 0;
 
         window.solargrafieDaten.forEach((row) => {
-          const keys = Object.keys(row);
-
           const placed = getVal(row, [
             "placed",
             "aufgestellt",
@@ -1341,7 +1339,7 @@
           ]);
 
           if (placed !== "" && opened !== "") {
-            activeCount++;
+            completedCount++;
 
             const placedDate = parseDateStr(placed);
             const openedDate = parseDateStr(opened);
@@ -1359,7 +1357,7 @@
         });
 
         const activeEl = document.getElementById("pm-stats-active-val");
-        if (activeEl) activeEl.innerText = activeCount;
+        if (activeEl) activeEl.innerText = completedCount;
 
         const recordEl = document.getElementById("pm-stats-record-val");
         if (recordEl) recordEl.innerText = totalDays;
@@ -2203,7 +2201,7 @@
 
             let flagHtml = "";
             if (c.flag) {
-              if (c.flag.startsWith("http")) {
+              if (c.flag.startsWith("https://")) {
                 flagHtml = `<img src="${escapeHtml(c.flag)}" alt="${escapeHtml(cca2)}" style="width:18px; height:auto; margin-right:8px; border-radius:2px;" />`;
               } else {
                 flagHtml = `<span class="dropdown-icon" style="margin-right:8px;">${escapeHtml(c.flag)}</span>`;
@@ -2549,11 +2547,11 @@
                 <span class="material-symbols-outlined stat-icon primary-color"
                   >location_on</span
                 >
-                <span id="pm-stats-active" class="stat-label">Aktiv</span>
+                <span id="pm-stats-active" class="stat-label">Abgeschlossen</span>
               </div>
               <div class="stat-body">
                 <div class="stat-value" id="pm-stats-active-val">48+</div>
-                <div id="pm-stats-ch" class="stat-subtext">Stationen in CH</div>
+                <div id="pm-stats-ch" class="stat-subtext">Belichtungen</div>
               </div>
             </div>
             <div class="project-stat-card">
@@ -2562,7 +2560,7 @@
                   class="material-symbols-outlined stat-icon secondary-color"
                   >wb_sunny</span
                 >
-                <span id="pm-stats-record" class="stat-label">Rekord</span>
+                <span id="pm-stats-record" class="stat-label">Gesamt</span>
               </div>
               <div class="stat-body">
                 <div class="stat-value" id="pm-stats-record-val">222</div>
