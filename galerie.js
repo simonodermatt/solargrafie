@@ -647,7 +647,6 @@
       "kpi-days-lbl": "kpiDays",
       "kpi-regions-lbl": "kpiRegions",
       "btn-reset-filters": "resetFilters",
-      "footer-map-link": "mapShort",
       "footer-imprint-link": "imprint",
       "footer-privacy-link": "privacy",
     };

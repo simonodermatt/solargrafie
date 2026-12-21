@@ -11,6 +11,8 @@ body.gallery-page {
   overflow-x: clip;
   overflow-y: visible;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(ellipse at 18% 0%, rgba(14, 165, 233, 0.14), transparent 48%),
     radial-gradient(ellipse at 85% 10%, rgba(245, 158, 11, 0.1), transparent 45%),
@@ -43,6 +45,8 @@ body.gallery-page header.gallery-header {
 }
 
 .gallery-main {
+  width: 100%;
+  flex: 1;
   max-width: 1400px;
   margin: 0 auto;
   padding: 28px 20px 64px;
@@ -755,26 +759,30 @@ body.gallery-page header.gallery-header {
   cursor: pointer;
 }
 
-/* Footer */
-.gallery-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 24px 20px 36px;
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-  display: flex;
+/* Footer — identisch zur Karten-Fußzeile (.bottom-bar) über die ganze Breite */
+.bottom-bar.gallery-bottom-bar {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  padding: 12px 40px;
+  margin-top: auto;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 24px;
+  gap: 10px 20px;
+  z-index: 1;
 }
 
-.gallery-footer a {
-  color: var(--color-tertiary);
-  text-decoration: none;
+.bottom-bar.gallery-bottom-bar .footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 0;
 }
 
-.gallery-footer a:hover {
-  text-decoration: underline;
+.bottom-bar.gallery-bottom-bar .footer-copy {
+  margin-left: 0;
 }
 
 .hidden {
@@ -838,5 +846,8 @@ body.gallery-page header.gallery-header {
   }
   .kpi-val {
     font-size: 1.05rem;
+  }
+  .bottom-bar.gallery-bottom-bar {
+    padding: 12px 16px;
   }
 }

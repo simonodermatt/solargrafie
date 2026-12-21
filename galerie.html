@@ -135,11 +135,71 @@
       <section id="gallery-grid" class="gallery-grid hidden" aria-label="Fotogalerie"></section>
     </main>
 
-    <footer class="gallery-footer">
-      <a href="index.html" id="footer-map-link">Karte</a>
-      <a href="impressum.html" id="footer-imprint-link">Impressum</a>
-      <a href="datenschutz.html" id="footer-privacy-link">Datenschutz</a>
-      <span>© map.solargrafie.ch</span>
+    <footer id="bottom-bar" class="bottom-bar gallery-bottom-bar">
+      <div class="bottom-bar-left">
+        <span id="footer-title" class="footer-title">SOLARGRAFIE</span>
+        <span id="footer-copy" class="footer-copy">© Eva &amp; Simon · Solargraphische Langzeitbeobachtung</span>
+      </div>
+      <div class="bottom-bar-right">
+        <a
+          href="impressum.html"
+          target="_blank"
+          rel="noopener"
+          id="footer-link-3"
+          class="footer-link"
+        >
+          <svg
+            class="footer-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="link-text" id="footer-imprint-link">Impressum</span>
+        </a>
+        <a
+          href="datenschutz.html"
+          target="_blank"
+          rel="noopener"
+          id="footer-link-privacy"
+          class="footer-link"
+        >
+          <span class="link-text" id="footer-privacy-link">Datenschutz</span>
+        </a>
+        <a
+          href="admin.html"
+          target="_blank"
+          rel="noopener"
+          id="footer-link-admin"
+          class="footer-link"
+        >
+          <svg
+            class="footer-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span class="link-text">Admin</span>
+        </a>
+      </div>
     </footer>
 
     <!-- Detail-Modal -->
