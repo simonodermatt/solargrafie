@@ -73,6 +73,7 @@ header h1 {
 /* Button-Gruppen */
 .btn-group {
   display: flex;
+  align-items: stretch;
   gap: 4px;
   background: rgba(255, 255, 255, 0.05);
   padding: 4px;
@@ -2658,7 +2659,24 @@ body.impressum-page {
 /* Header Region Dropdowns */
 .dropdown-wrapper {
   position: relative;
-  display: inline-block;
+  display: flex;
+  align-items: stretch;
+}
+
+.dropdown-wrapper > .toggle-btn {
+  height: 100%;
+}
+
+.toggle-btn .dropdown-icon {
+  line-height: 1;
+  font-size: 0.95rem;
+}
+
+.toggle-btn img {
+  height: 14px;
+  width: auto;
+  border-radius: 2px;
+  display: block;
 }
 
 .dropdown-content {
