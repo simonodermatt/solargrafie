@@ -250,6 +250,29 @@
             </svg>
             <span class="btn-text">Archiv</span>
           </button>
+          <a
+            id="btn-gallery"
+            href="galerie.html"
+            class="toggle-btn"
+            style="text-decoration: none"
+            title="Galerie"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span class="btn-text">Galerie</span>
+          </a>
           <button
             id="btn-project"
             class="toggle-btn"
@@ -1365,6 +1388,7 @@
 
       function renderMarkers() {
         markersGroup.clearLayers();
+        window.mapMarkers = {};
         const activeDict =
           typeof window.translations !== "undefined" &&
           window.translations[currentLang]
@@ -1432,6 +1456,7 @@
             openModalById(idx);
           });
           markersGroup.addLayer(marker);
+          window.mapMarkers[String(id)] = { marker, idx };
         });
       }
 
@@ -1509,6 +1534,25 @@
             .getElementById("btn-archive")
             .querySelector(".btn-text").innerText =
             activeDict.archive || "Archiv";
+        }
+        if (document.getElementById("btn-gallery")) {
+          const galleryFallbacks = {
+            de: "Galerie",
+            en: "Gallery",
+            fr: "Galerie",
+            it: "Galleria",
+            uk: "Галерея",
+            ru: "Галерея",
+            es: "Galería",
+          };
+          const galleryLabel =
+            activeDict.gallery || galleryFallbacks[lang] || "Galerie";
+          document
+            .getElementById("btn-gallery")
+            .querySelector(".btn-text").innerText = galleryLabel;
+          document
+            .getElementById("btn-gallery")
+            .setAttribute("title", galleryLabel);
         }
         if (document.getElementById("btn-project")) {
           document
@@ -2242,11 +2286,19 @@
           selectEl.value = initialReg;
         }
 
-        // Let the map settle before panning to default/saved region
-        window.setViewRegion(initialReg);
+        // Let the map settle before panning to default/saved region (oder Deep-Link ?id=...)
+        const focusId = new URLSearchParams(window.location.search).get("id");
+        const focusEntry = focusId ? window.mapMarkers[String(focusId)] : null;
+        if (focusEntry && focusEntry.marker) {
+          markersGroup.zoomToShowLayer(focusEntry.marker, () => {
+            openModalById(focusEntry.idx);
+          });
+        } else {
+          window.setViewRegion(initialReg);
+        }
 
         const hasSeenPrompt = localStorage.getItem("hasSeenWelcomePrompt");
-        if (!hasSeenPrompt) {
+        if (!hasSeenPrompt && !focusEntry) {
           const activeDict =
             typeof window.translations !== "undefined" &&
             window.translations !== null &&
