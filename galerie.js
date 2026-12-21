@@ -68,7 +68,9 @@
       resetFilters: "Filter zurücksetzen",
       resultsOne: "1 Eintrag",
       resultsMany: "{n} Einträge",
+      dayOne: "Tag",
       daysShort: "Tage",
+      arcOne: "Bogen",
       arcsShort: "Bögen",
       cloudyShort: "bewölkt",
       badgeCompleted: "Abgeschlossen",
@@ -122,7 +124,9 @@
       resetFilters: "Reset filters",
       resultsOne: "1 entry",
       resultsMany: "{n} entries",
+      dayOne: "day",
       daysShort: "days",
+      arcOne: "arc",
       arcsShort: "arcs",
       cloudyShort: "cloudy",
       badgeCompleted: "Completed",
@@ -509,6 +513,16 @@
     return d ? d.getTime() : 0;
   }
 
+  function fmtCount(n, oneKey, manyKey) {
+    const dict = UI_STRINGS[currentLang] || UI_STRINGS.de;
+    const unit = Number(n) === 1 && dict[oneKey] ? dict[oneKey] : t(manyKey);
+    return `${n} ${unit}`;
+  }
+
+  function getThumbnailImage(row) {
+    return resolveImageUrl(row.bild_thumbnail || "");
+  }
+
   function getPrimaryImage(row) {
     return resolveImageUrl(
       row.bild_haupt || row.bild_url || row.bild_doku || row.bild_thumbnail || "",
@@ -749,8 +763,8 @@
     const cMeta = getCountryMeta(featured._countryCode);
     const chips = [];
     if (cMeta) chips.push(`${getFlagPrefix(cMeta)}${getCountryName(cMeta)}`);
-    if (featured._days > 0) chips.push(`☀ ${featured._days} ${t("daysShort")}`);
-    if (featured.sichtbare_boegen) chips.push(`⌒ ${featured.sichtbare_boegen} ${t("arcsShort")}`);
+    if (featured._days > 0) chips.push(`☀ ${fmtCount(featured._days, "dayOne", "daysShort")}`);
+    if (featured.sichtbare_boegen) chips.push(`⌒ ${fmtCount(featured.sichtbare_boegen, "arcOne", "arcsShort")}`);
     if (featured._year) chips.push(String(featured._year));
     chips.forEach((txt) => {
       const span = document.createElement("span");
@@ -858,14 +872,14 @@
       card.setAttribute("aria-label", item.titel || "Solargrafie");
 
       const mediaHtml = item._img
-        ? `<img src="${escapeHtml(item._img)}" alt="${escapeHtml(item.titel || "Solargrafie")}" loading="lazy" decoding="async" />`
+        ? `<img src="${escapeHtml(item._img)}" alt="${escapeHtml(item.titel || "Solargrafie")}" loading="eager" decoding="sync" />`
         : `<div class="card-placeholder"><span>☀</span><span>${escapeHtml(t("noImage"))}</span></div>`;
 
       const statusBadgeClass = item._completed ? "card-badge" : "card-badge card-badge-active";
       const statusText = item._completed ? t("badgeCompleted") : t("badgeActive");
       const daysBadge =
         item._days > 0
-          ? `<span class="card-badge card-badge-days">${escapeHtml(item._days)} ${escapeHtml(t("daysShort"))}</span>`
+          ? `<span class="card-badge card-badge-days">${escapeHtml(fmtCount(item._days, "dayOne", "daysShort"))}</span>`
           : "";
 
       const cMeta = getCountryMeta(item._countryCode);
@@ -874,7 +888,7 @@
         detailParts.push(`<span class="card-detail-item">${escapeHtml(getFlagPrefix(cMeta) + getCountryName(cMeta))}</span>`);
       }
       if (item.sichtbare_boegen) {
-        detailParts.push(`<span class="card-detail-item">⌒ ${escapeHtml(item.sichtbare_boegen)} ${escapeHtml(t("arcsShort"))}</span>`);
+        detailParts.push(`<span class="card-detail-item">⌒ ${escapeHtml(fmtCount(item.sichtbare_boegen, "arcOne", "arcsShort"))}</span>`);
       }
       if (item.kamera) {
         detailParts.push(`<span class="card-detail-item">${escapeHtml(item.kamera)}</span>`);
@@ -903,6 +917,21 @@
           </div>
         </div>
       `;
+
+      const imgEl = card.querySelector(".card-media img");
+      if (imgEl) {
+        imgEl.addEventListener("error", function handleImgError() {
+          if (item._thumb && imgEl.src !== item._thumb) {
+            imgEl.src = item._thumb;
+          } else {
+            imgEl.removeEventListener("error", handleImgError);
+            const placeholder = document.createElement("div");
+            placeholder.className = "card-placeholder";
+            placeholder.innerHTML = `<span>☀</span><span>${escapeHtml(t("noImage"))}</span>`;
+            imgEl.replaceWith(placeholder);
+          }
+        });
+      }
 
       card.addEventListener("click", (e) => {
         if (e.target.closest("[data-stop-card]")) return;
@@ -1098,6 +1127,7 @@
         return {
           ...row,
           _img: getPrimaryImage(row),
+          _thumb: getThumbnailImage(row),
           _days: computeDays(row),
           _year: getYear(row),
           _sortDate: getSortDate(row),

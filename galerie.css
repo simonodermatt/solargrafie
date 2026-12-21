@@ -2,9 +2,14 @@
    Solargrafie Fotogalerie — ergänzt style.css im gleichen Designsystem
    ===================================================================== */
 
-body.gallery-page {
-  overflow-x: hidden;
+html:has(body.gallery-page) {
   overflow-y: auto;
+  overflow-x: clip;
+}
+
+body.gallery-page {
+  overflow-x: clip;
+  overflow-y: visible;
   min-height: 100vh;
   background:
     radial-gradient(ellipse at 18% 0%, rgba(14, 165, 233, 0.14), transparent 48%),
@@ -310,6 +315,7 @@ body.gallery-page header.gallery-header {
 
 .gallery-card {
   position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: rgba(15, 23, 42, 0.62);
@@ -339,6 +345,7 @@ body.gallery-page header.gallery-header {
   object-fit: cover;
   display: block;
   transition: transform 0.5s ease;
+  backface-visibility: hidden;
 }
 
 .gallery-card:hover .card-media img {
