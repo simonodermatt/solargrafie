@@ -514,30 +514,26 @@ body.editor-page header.editor-header {
   margin-top: 2px;
 }
 
-.donate-tiers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
 .donate-tier {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 12px 18px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
   background: rgba(11, 15, 23, 0.65);
   color: var(--color-text-main);
+  text-decoration: none;
   text-align: left;
   cursor: pointer;
+  flex-shrink: 0;
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .donate-tier:hover {
   transform: translateY(-2px);
-  border-color: rgba(245, 158, 11, 0.55);
-  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.14);
 }
 
 .donate-tier-icon {
@@ -640,8 +636,17 @@ body.editor-page header.editor-header {
   .editor-workspace {
     grid-template-columns: 1fr;
   }
-  .donate-tiers {
-    grid-template-columns: 1fr;
+}
+
+@media (max-width: 768px) {
+  #btn-donate-top {
+    padding: 6px 8px;
+    min-width: 32px;
+    gap: 0;
+  }
+  .donate-tier-single {
+    width: 100%;
+    justify-content: center;
   }
 }
 

@@ -591,10 +591,7 @@
       "donate-title": "donateTitle",
       "donate-sub": "donateSub",
       "tier-coffee-name": "tierCoffee",
-      "tier-beans-name": "tierBeans",
-      "tier-school-name": "tierSchool",
       "donate-hint": "donateHint",
-      "donate-modal-title": "donateModalTitle",
       "footer-imprint-link": "imprint",
       "footer-privacy-link": "privacy",
     };
@@ -1125,21 +1122,13 @@
     // Download
     document.getElementById("btn-download").addEventListener("click", downloadResult);
 
-    // Donate buttons
+    // Donate button (direct link on header & banner)
+    const donateSingleBtn = document.getElementById("donate-single-btn");
+    if (donateSingleBtn && DONATE_CONFIG.url) {
+      donateSingleBtn.href = DONATE_CONFIG.url;
+    }
     document.getElementById("btn-donate-top").addEventListener("click", () => {
       document.getElementById("donate-section").scrollIntoView({ behavior: "smooth" });
-    });
-    document.querySelectorAll("[data-donate-tier]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openDonateModal(btn.dataset.donateTier, btn.dataset.donatePrice);
-      });
-    });
-    document.getElementById("donate-modal-close").addEventListener("click", closeDonateModal);
-    document.getElementById("donate-modal-backdrop").addEventListener("click", (e) => {
-      if (e.target.id === "donate-modal-backdrop") closeDonateModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDonateModal();
     });
   }
 

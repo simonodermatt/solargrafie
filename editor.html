@@ -65,8 +65,9 @@
           </a>
         </nav>
 
-        <button type="button" id="btn-donate-top" class="ed-btn ed-btn-amber ed-btn-small">
-          ☕ <span id="btn-donate-top-label">Kaffee spendieren</span>
+        <button type="button" id="btn-donate-top" class="ed-btn ed-btn-amber ed-btn-small" title="Kaffee spendieren" aria-label="Kaffee spendieren">
+          <span aria-hidden="true">☕</span>
+          <span id="btn-donate-top-label" class="btn-text">Kaffee spendieren</span>
         </button>
 
         <div class="btn-group" id="lang-group">
@@ -252,29 +253,19 @@
               Dieses Tool ist gratis, werbefrei und ohne Tracking. Wenn es dir geholfen hat, freuen wir uns über einen kleinen Beitrag für Betrieb &amp; neue Kameras.
             </p>
           </div>
-        </div>
-        <div class="donate-tiers">
-          <button type="button" class="donate-tier" data-donate-tier="tierCoffee" data-donate-price="CHF 5">
-            <span class="donate-tier-icon">☕</span>
+          <a
+            id="donate-single-btn"
+            href="https://ko-fi.com/solargrafie"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="donate-tier donate-tier-single"
+          >
+            <span class="donate-tier-icon" aria-hidden="true">☕</span>
             <div>
               <div id="tier-coffee-name" class="donate-tier-name">Ein Kaffee</div>
-              <div class="donate-tier-price">CHF 5</div>
+              <div class="donate-tier-price">5 €</div>
             </div>
-          </button>
-          <button type="button" class="donate-tier" data-donate-tier="tierBeans" data-donate-price="CHF 20">
-            <span class="donate-tier-icon">🫘</span>
-            <div>
-              <div id="tier-beans-name" class="donate-tier-name">1 Pack Kaffeebohnen</div>
-              <div class="donate-tier-price">CHF 20</div>
-            </div>
-          </button>
-          <button type="button" class="donate-tier" data-donate-tier="tierSchool" data-donate-price="CHF 50">
-            <span class="donate-tier-icon">📷</span>
-            <div>
-              <div id="tier-school-name" class="donate-tier-name">Kamera-Set für Schulen</div>
-              <div class="donate-tier-price">CHF 50</div>
-            </div>
-          </button>
+          </a>
         </div>
         <div id="donate-hint" class="donate-hint">
           Sicher &amp; freiwillig über Ko-fi (0 % Plattformgebühr bei Einmalspenden, kein Konto nötig).
@@ -309,18 +300,6 @@
         </a>
       </div>
     </footer>
-
-    <!-- Donate Modal -->
-    <div id="donate-modal-backdrop" class="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title">
-      <div class="ed-modal">
-        <button type="button" id="donate-modal-close" class="ed-modal-close" aria-label="Schliessen">×</button>
-        <h3 id="donate-modal-title">Danke für deine Unterstützung!</h3>
-        <p id="donate-modal-text"></p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px">
-          <a id="donate-modal-action" href="mailto:map.solargrafie@gmail.com" class="ed-btn ed-btn-primary">Weiter</a>
-        </div>
-      </div>
-    </div>
 
     <script src="vendor/utif/UTIF.js"></script>
     <script src="config.js"></script>
