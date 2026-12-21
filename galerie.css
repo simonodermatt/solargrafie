@@ -796,6 +796,12 @@ body.gallery-page header.gallery-header {
   }
 }
 
+@media (max-width: 768px) {
+  body.gallery-page .header-title-container {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   body.gallery-page header.gallery-header {
     margin: 8px 10px 0;

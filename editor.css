@@ -596,14 +596,24 @@ body.editor-page header.editor-header {
 }
 
 @media (max-width: 768px) {
-  #btn-donate-top {
-    padding: 6px 8px;
-    min-width: 32px;
-    gap: 0;
+  body.editor-page header.editor-header {
+    margin: 8px 10px 0;
+    padding: 8px 12px;
+    gap: 8px;
   }
-  .donate-tier-single {
-    width: 100%;
-    justify-content: center;
+  body.editor-page .header-title-container {
+    display: none;
+  }
+  body.editor-page .header-controls {
+    gap: 6px;
+    margin-left: auto;
+  }
+  #btn-donate-top {
+    padding: 6px 9px;
+    min-width: 34px;
+    min-height: 32px;
+    gap: 0;
+    flex-shrink: 0;
   }
 }
 

@@ -965,30 +965,6 @@
     );
   }
 
-  function openDonateModal(tierKey, price) {
-    const tierName = t(tierKey);
-    const body = document.getElementById("donate-modal-text");
-    const goBtn = document.getElementById("donate-modal-action");
-    if (DONATE_CONFIG.url) {
-      body.textContent = t("donateModalReady")
-        .replace("{tier}", tierName)
-        .replace("{price}", price);
-      goBtn.textContent = t("donateModalGo");
-      goBtn.href = DONATE_CONFIG.url;
-      goBtn.target = "_blank";
-      goBtn.rel = "noopener noreferrer";
-    } else {
-      body.textContent = t("donateModalPrototype")
-        .replace("{tier}", tierName)
-        .replace("{price}", price);
-      goBtn.textContent = t("donateModalMail");
-      goBtn.href = `mailto:${DONATE_CONFIG.email}?subject=${encodeURIComponent(`Unterstützung Solargrafie: ${tierName} (${price})`)}`;
-      goBtn.removeAttribute("target");
-      goBtn.removeAttribute("rel");
-    }
-    document.getElementById("donate-modal-backdrop").classList.add("active");
-  }
-
   function closeDonateModal() {
     document.getElementById("donate-modal-backdrop").classList.remove("active");
   }
