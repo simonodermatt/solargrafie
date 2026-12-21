@@ -759,30 +759,14 @@ body.gallery-page header.gallery-header {
   cursor: pointer;
 }
 
-/* Footer — identisch zur Karten-Fußzeile (.bottom-bar) über die ganze Breite */
+/* Footer — identisch zur Karten-Fußzeile (.bottom-bar) auf PC & Mobile */
 .bottom-bar.gallery-bottom-bar {
   position: relative;
   bottom: auto;
   left: auto;
   width: 100%;
-  height: auto;
-  min-height: 60px;
-  padding: 12px 40px;
   margin-top: auto;
-  flex-wrap: wrap;
-  gap: 10px 20px;
   z-index: 1;
-}
-
-.bottom-bar.gallery-bottom-bar .footer-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 0;
-}
-
-.bottom-bar.gallery-bottom-bar .footer-copy {
-  margin-left: 0;
 }
 
 .hidden {
@@ -846,8 +830,5 @@ body.gallery-page header.gallery-header {
   }
   .kpi-val {
     font-size: 1.05rem;
-  }
-  .bottom-bar.gallery-bottom-bar {
-    padding: 12px 16px;
   }
 }
