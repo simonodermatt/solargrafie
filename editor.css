@@ -598,15 +598,38 @@ body.editor-page header.editor-header {
 @media (max-width: 768px) {
   body.editor-page header.editor-header {
     margin: 8px 10px 0;
-    padding: 8px 12px;
+    padding: 8px 10px;
     gap: 8px;
   }
+  body.editor-page .header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  body.editor-page .editor-header-link {
+    gap: 8px;
+    min-width: 0;
+  }
+  body.editor-page .header-logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
   body.editor-page .header-title-container {
+    display: block;
+    min-width: 0;
+  }
+  body.editor-page .header-title-container h1 {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.editor-page .header-subtitle {
     display: none;
   }
   body.editor-page .header-controls {
     gap: 6px;
-    margin-left: auto;
+    flex-shrink: 0;
   }
   #btn-donate-top {
     padding: 6px 9px;

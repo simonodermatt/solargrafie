@@ -797,8 +797,37 @@ body.gallery-page header.gallery-header {
 }
 
 @media (max-width: 768px) {
+  body.gallery-page header.gallery-header {
+    gap: 8px;
+  }
+  body.gallery-page .header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  body.gallery-page .gallery-header-link {
+    gap: 8px;
+    min-width: 0;
+  }
+  body.gallery-page .header-logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
   body.gallery-page .header-title-container {
+    display: block;
+    min-width: 0;
+  }
+  body.gallery-page .header-title-container h1 {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.gallery-page .header-subtitle {
     display: none;
+  }
+  body.gallery-page .header-controls {
+    flex-shrink: 0;
   }
 }
 
