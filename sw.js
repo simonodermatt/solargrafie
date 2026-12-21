@@ -1,4 +1,4 @@
-const CACHE_NAME = "solargrafie-cache-v8";
+const CACHE_NAME = "solargrafie-cache-v9";
 const MAX_CACHE_ITEMS = 50;
 const ASSETS_TO_CACHE = [
   "./",
@@ -6,6 +6,10 @@ const ASSETS_TO_CACHE = [
   "./galerie.html",
   "./galerie.css",
   "./galerie.js",
+  "./editor.html",
+  "./editor.css",
+  "./editor.js",
+  "./vendor/utif/UTIF.js",
   "./style.css",
   "./config.js",
   "./logo.png",

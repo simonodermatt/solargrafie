@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f17" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon-192x192.png" />
+
+    <title>Solargrafie Foto-Umwandler | Negativ direkt im Browser umwandeln</title>
+    <meta
+      name="description"
+      content="Wandle deine Solargrafie-Scans kostenlos und privat direkt im Browser um: Invertieren, Spiegeln, Auto-Kontrast, Farbbalance, Histogramm und Speichern ohne EXIF-Daten."
+    />
+    <meta property="og:title" content="Solargrafie Foto-Umwandler" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://map.solargrafie.ch/editor.html" />
+    <meta property="og:image" content="https://map.solargrafie.ch/logo.png" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="fonts/material-symbols.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body class="editor-page">
+    <header class="editor-header">
+      <div class="header-left">
+        <a href="index.html" class="editor-header-link">
+          <img src="logo.png" alt="Solargrafie Logo" class="header-logo" />
+          <div class="header-title-container">
+            <h1 id="ed-header-title">Foto-Umwandler</h1>
+            <div id="ed-header-subtitle" class="header-subtitle">
+              Negativ direkt im Browser umwandeln
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="header-controls">
+        <nav class="btn-group" aria-label="Navigation">
+          <a href="index.html" class="toggle-btn editor-nav-link" title="Karte">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+            <span class="btn-text" id="nav-map-text">Karte</span>
+          </a>
+          <a href="galerie.html" class="toggle-btn editor-nav-link" title="Galerie">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span class="btn-text" id="nav-gallery-text">Galerie</span>
+          </a>
+          <a href="editor.html" class="toggle-btn active editor-nav-link" aria-current="page" title="Umwandler">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+            </svg>
+            <span class="btn-text" id="nav-editor-text">Umwandler</span>
+          </a>
+        </nav>
+
+        <button type="button" id="btn-donate-top" class="ed-btn ed-btn-amber ed-btn-small">
+          ☕ <span id="btn-donate-top-label">Kaffee spendieren</span>
+        </button>
+
+        <div class="btn-group" id="lang-group">
+          <button type="button" class="toggle-btn lang-btn active" data-lang="de">DE</button>
+          <button type="button" class="toggle-btn lang-btn" data-lang="en">EN</button>
+          <button type="button" class="toggle-btn lang-btn" data-lang="fr">FR</button>
+          <button type="button" class="toggle-btn lang-btn" data-lang="it">IT</button>
+          <button type="button" class="toggle-btn lang-btn" data-lang="uk">UK</button>
+          <button type="button" class="toggle-btn lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="toggle-btn lang-btn" data-lang="es">ES</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="editor-main">
+      <!-- Datenschutz-Hinweis -->
+      <div class="editor-intro">
+        <div class="editor-intro-text">
+          <span>🔒</span>
+          <span id="ed-privacy-text">
+            Dein Originalbild verlässt niemals dein Gerät. Die Umwandlung läuft komplett lokal in deinem Browser – inklusive automatischem Entfernen von EXIF-/GPS-Daten beim Speichern.
+          </span>
+        </div>
+        <span id="ed-privacy-badge" class="editor-privacy-pill">100 % lokal · Privat</span>
+      </div>
+
+      <!-- Versteckte File-/Kamera-Inputs -->
+      <input type="file" id="file-input" accept="image/*,.tif,.tiff" class="hidden" />
+      <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
+
+      <div class="editor-workspace">
+        <!-- Linke Seite: Dropzone / Vorschau -->
+        <section class="editor-stage-card" aria-label="Vorschau">
+          <div id="editor-dropzone" class="editor-dropzone">
+            <div class="dropzone-icon">☀</div>
+            <h2 id="drop-title" class="dropzone-title">Solargrafie-Scan auswählen oder ablegen</h2>
+            <p id="drop-sub" class="dropzone-sub">
+              Fotografiere dein Papier direkt ab oder lade einen Scan als JPG, PNG, WebP oder TIFF. Kein Login, kein Upload auf fremde Server.
+            </p>
+            <div class="dropzone-actions">
+              <button type="button" id="btn-camera" class="ed-btn ed-btn-primary">
+                📷 <span id="btn-camera-label">Foto direkt machen</span>
+              </button>
+              <button type="button" id="btn-pick" class="ed-btn">
+                📁 <span id="btn-pick-label">Datei auswählen</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="editor-stage" class="hidden">
+            <div class="editor-canvas-wrap">
+              <div id="compare-stage" class="compare-stage">
+                <canvas id="canvas-after"></canvas>
+                <div id="compare-overlay" class="compare-overlay">
+                  <canvas id="canvas-before"></canvas>
+                </div>
+                <div id="compare-divider" class="compare-divider">
+                  <span class="compare-handle">⇄</span>
+                </div>
+                <span id="compare-tag-before" class="compare-tag compare-tag-before">Original</span>
+                <span id="compare-tag-after" class="compare-tag compare-tag-after">Ergebnis</span>
+              </div>
+            </div>
+
+            <div class="stage-toolbar" style="margin-top: 12px">
+              <div class="stage-toolbar-group">
+                <button type="button" id="btn-new-file" class="ed-btn ed-btn-small">
+                  📁 <span id="btn-new-file-label">Neues Bild</span>
+                </button>
+                <button type="button" id="btn-compare" class="ed-btn ed-btn-small ed-btn-active">
+                  ⇄ <span id="btn-compare-label">Vorher / Nachher</span>
+                </button>
+                <button type="button" id="btn-reset" class="ed-btn ed-btn-small">
+                  ↺ <span id="btn-reset-label">Zurücksetzen</span>
+                </button>
+              </div>
+              <span id="file-info" class="stage-file-info"></span>
+            </div>
+          </div>
+
+          <div id="editor-status" class="editor-status-msg"></div>
+        </section>
+
+        <!-- Rechte Seite: Regler & Export -->
+        <aside class="editor-controls-card" aria-label="Bearbeitung">
+          <div class="ctrl-section">
+            <div class="ctrl-heading"><span id="sec-histogram">Histogramm</span></div>
+            <div class="histogram-box">
+              <canvas id="histogram-canvas" width="320" height="76"></canvas>
+            </div>
+          </div>
+
+          <div class="ctrl-section">
+            <div class="ctrl-heading"><span id="sec-presets">Schnell-Presets</span></div>
+            <div class="preset-grid">
+              <button type="button" class="ed-btn ed-btn-small" data-preset="classic" id="preset-classic">Klassisch</button>
+              <button type="button" class="ed-btn ed-btn-small" data-preset="warm" id="preset-warm">Warm &amp; Klar</button>
+              <button type="button" class="ed-btn ed-btn-small" data-preset="bw" id="preset-bw">Schwarzweiss</button>
+              <button type="button" class="ed-btn ed-btn-small" data-preset="neutral" id="preset-neutral">Neutral</button>
+            </div>
+          </div>
+
+          <div class="ctrl-section">
+            <div class="ctrl-heading"><span id="sec-basic">Grundkorrektur</span></div>
+            <div class="toggle-grid">
+              <button type="button" id="btn-invert" class="ed-btn ed-btn-small ed-btn-active">Invertieren</button>
+              <button type="button" id="btn-mirror" class="ed-btn ed-btn-small">Spiegeln</button>
+              <button type="button" id="btn-auto-contrast" class="ed-btn ed-btn-small ed-btn-active">Auto-Kontrast</button>
+              <div style="display: flex; gap: 6px">
+                <button type="button" id="btn-rot-l" class="ed-btn ed-btn-small" style="flex: 1" title="90° links">↺</button>
+                <button type="button" id="btn-rot-r" class="ed-btn ed-btn-small" style="flex: 1" title="90° rechts">↻</button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-straighten">Horizont drehen</span><span id="s-straighten-val" class="slider-val">0°</span></div>
+              <input id="s-straighten" type="range" min="-15" max="15" step="0.5" value="0" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-brightness">Helligkeit</span><span id="s-brightness-val" class="slider-val">0</span></div>
+              <input id="s-brightness" type="range" min="-60" max="60" value="0" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-contrast">Kontrast</span><span id="s-contrast-val" class="slider-val">18</span></div>
+              <input id="s-contrast" type="range" min="-50" max="80" value="18" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-gamma">Gamma</span><span id="s-gamma-val" class="slider-val">100%</span></div>
+              <input id="s-gamma" type="range" min="50" max="200" value="100" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-saturation">Sättigung</span><span id="s-saturation-val" class="slider-val">110%</span></div>
+              <input id="s-saturation" type="range" min="0" max="200" value="110" class="ed-slider" />
+            </div>
+          </div>
+
+          <div class="ctrl-section">
+            <div class="ctrl-heading"><span id="sec-color">Farbbalance (Cyan-Stich)</span></div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-temp">Wärme (Blau ↔ Gelb)</span><span id="s-temp-val" class="slider-val">12</span></div>
+              <input id="s-temp" type="range" min="-80" max="80" value="12" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-red">Rot</span><span id="s-red-val" class="slider-val">100%</span></div>
+              <input id="s-red" type="range" min="60" max="140" value="100" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-green">Grün</span><span id="s-green-val" class="slider-val">100%</span></div>
+              <input id="s-green" type="range" min="60" max="140" value="100" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-blue">Blau</span><span id="s-blue-val" class="slider-val">100%</span></div>
+              <input id="s-blue" type="range" min="60" max="140" value="100" class="ed-slider" />
+            </div>
+          </div>
+
+          <div class="ctrl-section">
+            <div class="ctrl-heading"><span id="sec-export">Bei dir speichern</span></div>
+            <div class="export-row">
+              <select id="export-format" class="ed-select" aria-label="Format">
+                <option value="image/webp">WebP (klein &amp; scharf)</option>
+                <option value="image/jpeg">JPG (universal)</option>
+                <option value="image/png">PNG (verlustfrei)</option>
+              </select>
+              <select id="export-size" class="ed-select" aria-label="Grösse">
+                <option value="1600">1600 px (Web)</option>
+                <option value="2400" id="opt-size-orig" selected>Original (bis 2400px)</option>
+              </select>
+            </div>
+            <button type="button" id="btn-download" class="ed-btn ed-btn-primary" style="width: 100%" disabled>
+              ⬇ <span id="btn-download-label">Fertiges Bild speichern</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Donate / Unterstützen Bereich -->
+      <section id="donate-section" class="donate-banner" aria-label="Unterstützen">
+        <div class="donate-header">
+          <div>
+            <h2 id="donate-title" class="donate-title">Gefällt dir der kostenlose Umwandler?</h2>
+            <p id="donate-sub" class="donate-sub">
+              Dieses Tool ist gratis, werbefrei und ohne Tracking. Wenn es dir geholfen hat, freuen wir uns über einen kleinen Beitrag für Betrieb &amp; neue Kameras.
+            </p>
+          </div>
+        </div>
+        <div class="donate-tiers">
+          <button type="button" class="donate-tier" data-donate-tier="tierCoffee" data-donate-price="CHF 5">
+            <span class="donate-tier-icon">☕</span>
+            <div>
+              <div id="tier-coffee-name" class="donate-tier-name">Ein Kaffee</div>
+              <div class="donate-tier-price">CHF 5</div>
+            </div>
+          </button>
+          <button type="button" class="donate-tier" data-donate-tier="tierBeans" data-donate-price="CHF 20">
+            <span class="donate-tier-icon">🫘</span>
+            <div>
+              <div id="tier-beans-name" class="donate-tier-name">1 Pack Kaffeebohnen</div>
+              <div class="donate-tier-price">CHF 20</div>
+            </div>
+          </button>
+          <button type="button" class="donate-tier" data-donate-tier="tierSchool" data-donate-price="CHF 50">
+            <span class="donate-tier-icon">📷</span>
+            <div>
+              <div id="tier-school-name" class="donate-tier-name">Kamera-Set für Schulen</div>
+              <div class="donate-tier-price">CHF 50</div>
+            </div>
+          </button>
+        </div>
+        <div id="donate-hint" class="donate-hint">
+          Sicher &amp; freiwillig über Ko-fi (0 % Plattformgebühr bei Einmalspenden, kein Konto nötig).
+        </div>
+      </section>
+    </main>
+
+    <!-- Identische vollbreite Fusszeile wie auf Karte & Galerie -->
+    <footer id="bottom-bar" class="bottom-bar editor-bottom-bar">
+      <div class="bottom-bar-left">
+        <span id="footer-title" class="footer-title">SOLARGRAFIE</span>
+        <span id="footer-copy" class="footer-copy">© Eva &amp; Simon · Solargraphische Langzeitbeobachtung</span>
+      </div>
+      <div class="bottom-bar-right">
+        <a href="impressum.html" target="_blank" rel="noopener" id="footer-link-3" class="footer-link">
+          <svg class="footer-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="link-text" id="footer-imprint-link">Impressum</span>
+        </a>
+        <a href="datenschutz.html" target="_blank" rel="noopener" id="footer-link-privacy" class="footer-link">
+          <span class="link-text" id="footer-privacy-link">Datenschutz</span>
+        </a>
+        <a href="admin.html" target="_blank" rel="noopener" id="footer-link-admin" class="footer-link">
+          <svg class="footer-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span class="link-text">Admin</span>
+        </a>
+      </div>
+    </footer>
+
+    <!-- Donate Modal -->
+    <div id="donate-modal-backdrop" class="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title">
+      <div class="ed-modal">
+        <button type="button" id="donate-modal-close" class="ed-modal-close" aria-label="Schliessen">×</button>
+        <h3 id="donate-modal-title">Danke für deine Unterstützung!</h3>
+        <p id="donate-modal-text"></p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px">
+          <a id="donate-modal-action" href="mailto:map.solargrafie@gmail.com" class="ed-btn ed-btn-primary">Weiter</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="vendor/utif/UTIF.js"></script>
+    <script src="config.js"></script>
+    <script src="editor.js"></script>
+  </body>
+</html>

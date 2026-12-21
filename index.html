@@ -273,6 +273,28 @@
             </svg>
             <span class="btn-text">Galerie</span>
           </a>
+          <a
+            id="btn-editor"
+            href="editor.html"
+            class="toggle-btn"
+            style="text-decoration: none"
+            title="Umwandler"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+            </svg>
+            <span class="btn-text">Umwandler</span>
+          </a>
           <button
             id="btn-project"
             class="toggle-btn"
@@ -1553,6 +1575,25 @@
           document
             .getElementById("btn-gallery")
             .setAttribute("title", galleryLabel);
+        }
+        if (document.getElementById("btn-editor")) {
+          const editorFallbacks = {
+            de: "Umwandler",
+            en: "Converter",
+            fr: "Convertisseur",
+            it: "Convertitore",
+            uk: "Конвертер",
+            ru: "Конвертер",
+            es: "Conversor",
+          };
+          const editorLabel =
+            activeDict.editor || editorFallbacks[lang] || "Umwandler";
+          document
+            .getElementById("btn-editor")
+            .querySelector(".btn-text").innerText = editorLabel;
+          document
+            .getElementById("btn-editor")
+            .setAttribute("title", editorLabel);
         }
         if (document.getElementById("btn-project")) {
           document
