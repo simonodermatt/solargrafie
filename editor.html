@@ -243,34 +243,6 @@
           </div>
         </aside>
       </div>
-
-      <!-- Donate / Unterstützen Bereich -->
-      <section id="donate-section" class="donate-banner" aria-label="Unterstützen">
-        <div class="donate-header">
-          <div>
-            <h2 id="donate-title" class="donate-title">Gefällt dir der kostenlose Umwandler?</h2>
-            <p id="donate-sub" class="donate-sub">
-              Dieses Tool ist gratis, werbefrei und ohne Tracking. Wenn es dir geholfen hat, freuen wir uns über einen kleinen Beitrag für Betrieb &amp; neue Kameras.
-            </p>
-          </div>
-          <a
-            id="donate-single-btn"
-            href="https://ko-fi.com/solargrafie"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="donate-tier donate-tier-single"
-          >
-            <span class="donate-tier-icon" aria-hidden="true">☕</span>
-            <div>
-              <div id="tier-coffee-name" class="donate-tier-name">Ein Kaffee</div>
-              <div class="donate-tier-price">5 €</div>
-            </div>
-          </a>
-        </div>
-        <div id="donate-hint" class="donate-hint">
-          Sicher &amp; freiwillig über Ko-fi (0 % Plattformgebühr bei Einmalspenden, kein Konto nötig).
-        </div>
-      </section>
     </main>
 
     <!-- Identische vollbreite Fusszeile wie auf Karte & Galerie -->
@@ -300,6 +272,37 @@
         </a>
       </div>
     </footer>
+
+    <!-- Donate Modal (öffnet direkt beim Klick auf das ☕-Symbol oben) -->
+    <div id="donate-modal-backdrop" class="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title">
+      <div class="ed-modal">
+        <button type="button" id="donate-modal-close" class="ed-modal-close" aria-label="Schliessen">×</button>
+        <h3 id="donate-modal-title">Danke für deine Unterstützung!</h3>
+        <p id="donate-sub">
+          Dieses Tool ist gratis, werbefrei und ohne Tracking. Wenn es dir geholfen hat, freuen wir uns über einen kleinen Beitrag für Betrieb &amp; neue Kameras.
+        </p>
+        <div class="donate-modal-tier">
+          <span class="donate-tier-icon" aria-hidden="true">☕</span>
+          <div>
+            <div id="tier-coffee-name" class="donate-tier-name">Ein Kaffee</div>
+            <div class="donate-tier-price">5 €</div>
+          </div>
+        </div>
+        <p id="donate-hint" class="donate-hint">
+          Sicher &amp; freiwillig über Ko-fi (0 % Plattformgebühr bei Einmalspenden, kein Konto nötig).
+        </p>
+        <a
+          id="donate-modal-action"
+          href="https://ko-fi.com/solargrafie"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ed-btn ed-btn-primary"
+          style="width: 100%"
+        >
+          Weiter zu Ko-fi
+        </a>
+      </div>
+    </div>
 
     <script src="vendor/utif/UTIF.js"></script>
     <script src="config.js"></script>

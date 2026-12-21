@@ -482,58 +482,15 @@ body.editor-page header.editor-header {
   color: #f87171;
 }
 
-/* Support / Donate Card */
-.donate-banner {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(14, 165, 233, 0.08));
-  border: 1px solid rgba(245, 158, 11, 0.28);
-  border-radius: 18px;
-  padding: 20px 22px;
+/* Donate Modal Tier Row */
+.donate-modal-tier {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.donate-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.donate-title {
-  font-family: var(--font-head);
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: #fde68a;
-}
-
-.donate-sub {
-  font-size: 0.86rem;
-  color: var(--color-text-muted);
-  margin-top: 2px;
-}
-
-.donate-tier {
-  display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 12px 16px;
   border-radius: 12px;
   border: 1px solid rgba(245, 158, 11, 0.35);
-  background: rgba(11, 15, 23, 0.65);
-  color: var(--color-text-main);
-  text-decoration: none;
-  text-align: left;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.donate-tier:hover {
-  transform: translateY(-2px);
-  border-color: rgba(245, 158, 11, 0.65);
-  background: rgba(245, 158, 11, 0.14);
+  background: rgba(245, 158, 11, 0.08);
 }
 
 .donate-tier-icon {
@@ -543,13 +500,13 @@ body.editor-page header.editor-header {
 
 .donate-tier-name {
   font-family: var(--font-head);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: #f8fafc;
 }
 
 .donate-tier-price {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: #fcd34d;
   font-weight: 600;
   margin-top: 2px;
@@ -557,7 +514,7 @@ body.editor-page header.editor-header {
 
 .donate-hint {
   font-size: 0.78rem;
-  color: rgba(190, 200, 210, 0.8);
+  color: rgba(190, 200, 210, 0.85);
 }
 
 /* Donate Modal */

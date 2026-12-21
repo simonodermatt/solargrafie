@@ -588,10 +588,11 @@
       "opt-size-orig": "sizeOriginal",
       "btn-download-label": "btnDownload",
       "btn-donate-top-label": "btnDonateHeader",
-      "donate-title": "donateTitle",
+      "donate-modal-title": "donateModalTitle",
       "donate-sub": "donateSub",
       "tier-coffee-name": "tierCoffee",
       "donate-hint": "donateHint",
+      "donate-modal-action": "donateModalGo",
       "footer-imprint-link": "imprint",
       "footer-privacy-link": "privacy",
     };
@@ -1122,13 +1123,21 @@
     // Download
     document.getElementById("btn-download").addEventListener("click", downloadResult);
 
-    // Donate button (direct link on header & banner)
-    const donateSingleBtn = document.getElementById("donate-single-btn");
-    if (donateSingleBtn && DONATE_CONFIG.url) {
-      donateSingleBtn.href = DONATE_CONFIG.url;
+    // Donate button opens modal directly
+    const donateModalAction = document.getElementById("donate-modal-action");
+    if (donateModalAction && DONATE_CONFIG.url) {
+      donateModalAction.href = DONATE_CONFIG.url;
     }
+    const donateBackdrop = document.getElementById("donate-modal-backdrop");
     document.getElementById("btn-donate-top").addEventListener("click", () => {
-      document.getElementById("donate-section").scrollIntoView({ behavior: "smooth" });
+      donateBackdrop.classList.add("active");
+    });
+    document.getElementById("donate-modal-close").addEventListener("click", closeDonateModal);
+    donateBackdrop.addEventListener("click", (e) => {
+      if (e.target.id === "donate-modal-backdrop") closeDonateModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDonateModal();
     });
   }
 
