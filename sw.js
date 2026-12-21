@@ -1,4 +1,4 @@
-const CACHE_NAME = "solargrafie-cache-v11";
+const CACHE_NAME = "solargrafie-cache-v12";
 const MAX_CACHE_ITEMS = 50;
 const ASSETS_TO_CACHE = [
   "./",
