@@ -7,10 +7,12 @@ const supabaseClient = supabase.createClient(
 // DOM Elemente (Tabs)
 const tabBtnSolargrafien = document.getElementById("tab-btn-solargrafien");
 const tabBtnGuide = document.getElementById("tab-btn-guide");
+const tabBtnAnalyse = document.getElementById("tab-btn-analyse");
 const tabBtnTranslations = document.getElementById("tab-btn-translations");
 const tabBtnUsers = document.getElementById("tab-btn-users");
 const tabSolargrafien = document.getElementById("tab-solargrafien");
 const tabGuide = document.getElementById("tab-guide");
+const tabAnalyse = document.getElementById("tab-analyse");
 const tabTranslations = document.getElementById("tab-translations");
 const tabUsers = document.getElementById("tab-users");
 const adminLangSelect = document.getElementById("admin-lang-select");
@@ -40,6 +42,48 @@ window.adminTranslations = {
   "de": {
     "admin_tab_countries": "Länder",
     "admin_tab_guide": "Anleitung",
+    "admin_tab_analyse": "Kamera-Analyse",
+    "admin_analyse_title": "Kamera-Analyse & 3D-Modell (HELIOS-D)",
+    "admin_analyse_intro": "Wissenschaftlicher Vergleich von Bierdose, runder Bodendose und rechteckiger Box (47°–52° N) inklusive interaktiver 3D-Animation und 5-Folien-Präsentation (DE/RU).",
+    "admin_analyse_kpi1": "Mittagshöhe Sommer / Winter (47° N)",
+    "admin_analyse_kpi2": "HELIOS-D Panorama (13×18 cm quer)",
+    "admin_analyse_kpi3": "Edelstahl-Folie (Ø 0,31 mm · 77 % @ 66°)",
+    "admin_analyse_kpi4": "Hellerer Sommermittag (2,6 % → 15,1 %)",
+    "admin_analyse_kpi5": "DIY-Kosten (~60 CHF Kleinserie)",
+    "admin_analyse_view_3d": "3D-Modell HELIOS-D",
+    "admin_analyse_view_slides": "5-Folien-Präsentation (DE/RU)",
+    "admin_analyse_reload": "Neu laden",
+    "admin_analyse_fullscreen": "Vollbild ↗",
+    "admin_analyse_warn_title": "Wichtige Praxis-Korrektur: Lochkamera-Invertierung",
+    "admin_analyse_warn_b1": "Weil sich Lichtstrahlen im Loch kreuzen, landet die hohe Sommersonne (66,4°) unten auf dem Fotopapier.",
+    "admin_analyse_warn_b2": "Das Loch muss deshalb HOCH in der Kamera sitzen (15–22 % unter der oberen Papierkante, z. B. 22 mm oben / 105 mm Himmel darunter).",
+    "admin_analyse_warn_b3": "Zwingend 0,025 mm Edelstahl-Shimfolie verwenden: Eine 0,11 mm Bierdosenwand lässt bei 66,4° nur 9,5 % Licht durch (Tunneleffekt).",
+    "admin_analyse_shapes_title": "Vergleich der 3 Kameraformen",
+    "admin_analyse_a_title": "(A) Bierdose · Zylinder",
+    "admin_analyse_a_1": "Konstante horizontale Helligkeit: E(θ,α) = cos⁴(α) — kein Randabfall entlang des Horizonts.",
+    "admin_analyse_a_2": "Optimal: Ø 66 × 160 mm, 13×18 cm quer, Ø 0,33 mm (f/200), +15° Neigung (155°–174° H-FOV).",
+    "admin_analyse_a_3": "Ideal für: 6–12 Mon. Klassiker, Alpen, Seen, Quartier.",
+    "admin_analyse_a_4": "Schwächen: PVC-Band altert durch UV/Frost, Alu beult, Müll-Verwechslungsgefahr.",
+    "admin_analyse_b_title": "(B) Runde Dose · Boden",
+    "admin_analyse_b_1": "360°-Azimut-Tondo (Bäume wachsen radial hinein); Äquinoktium erscheint als gerade Linie.",
+    "admin_analyse_b_2": "Optimal: Ø 150 mm, Tiefe f = 25 mm, Ø 0,21 mm (f/119), 0,025-mm-Folie zwingend.",
+    "admin_analyse_b_3": "Ideal für: Waldlichtung, Innenhof, Zenit-Kunstprojekte.",
+    "admin_analyse_b_4": "Schwächen: Kein Horizont, Wintersonne sehr dunkel (1,3 %), Loch oben wetterexponiert.",
+    "admin_analyse_c_title": "(C) Rechteckige Box",
+    "admin_analyse_c_1": "Rektilineare Projektion: Alle Gebäudekanten und der Horizont bleiben exakt gerade.",
+    "admin_analyse_c_2": "Optimal: 13×18 cm plan, f = 35–50 mm, Ø 0,25–0,29 mm (121°–137° H-FOV).",
+    "admin_analyse_c_3": "Ideal für: Architektur, Brücken, Workshops & 1–4-Wochen-Tests.",
+    "admin_analyse_c_4": "Schwächen: Bis 125× dunkler in den Ecken (cos⁴·cos⁴), Sommerbögen seitlich beschnitten.",
+    "admin_analyse_opt_title": "HELIOS-D vs. SOLAR-D90 (Konstruktions-Synthese)",
+    "admin_analyse_th_param": "Kennwert",
+    "admin_analyse_row_geom": "Geometrie",
+    "admin_analyse_hd_geom": "Koaxiales D-Profil (R = 57,3 mm, Loch x = 0)",
+    "admin_analyse_d90_geom": "Exzentrisches D-Profil (Ø 90 mm, x = +34 mm)",
+    "admin_analyse_row_fov": "Horizontaler FOV",
+    "admin_analyse_row_edge": "Helligkeit Horizont ±70°",
+    "admin_analyse_row_pin": "Brennweite / Loch",
+    "admin_analyse_row_cli": "Klimaschutz & Papier",
+    "admin_analyse_cli_val": "IP65, Doppel-Lichtfalle, EPDM-O-Ringe, ePTFE M12×1,5, 28 g Silicagel, 13×18 cm PE/RC klebstofffrei",
     "admin_guide_title": "Anleitung: Neue Solargrafien erfassen",
     "admin_guide_intro": "Kurze Schritt-für-Schritt-Hilfe für Mitwirkende – so erfasst du neue Einträge sauber und vollständig.",
     "admin_guide_step1_title": "Neuen Eintrag anlegen & Pflichtfelder",
@@ -72,6 +116,13 @@ window.adminTranslations = {
   "en": {
     "admin_tab_countries": "Countries",
     "admin_tab_guide": "Guide",
+    "admin_tab_analyse": "Camera Analysis",
+    "admin_analyse_title": "Camera Analysis & 3D Model (HELIOS-D)",
+    "admin_analyse_intro": "Scientific comparison of beer can, flat round can and rectangular box (47°–52° N) including interactive 3D animation and 5-slide presentation (DE/RU).",
+    "admin_analyse_view_3d": "3D Model HELIOS-D",
+    "admin_analyse_view_slides": "5-Slide Deck (DE/RU)",
+    "admin_analyse_reload": "Reload",
+    "admin_analyse_fullscreen": "Fullscreen ↗",
     "admin_guide_title": "Guide: Adding New Solargraphs",
     "admin_guide_intro": "Quick step-by-step guide for contributors – how to enter new records cleanly and completely.",
     "admin_guide_step1_title": "Create New Entry & Required Fields",
@@ -104,6 +155,7 @@ window.adminTranslations = {
   "fr": {
     "admin_tab_countries": "Pays",
     "admin_tab_guide": "Guide",
+    "admin_tab_analyse": "Analyse caméra",
     "admin_guide_title": "Guide : Ajouter de nouvelles solargraphies",
     "admin_guide_intro": "Guide étape par étape pour les contributeurs – comment saisir de nouvelles entrées proprement et complètement.",
     "admin_guide_step1_title": "Créer une entrée et champs obligatoires",
@@ -136,6 +188,7 @@ window.adminTranslations = {
   "it": {
     "admin_tab_countries": "Paesi",
     "admin_tab_guide": "Guida",
+    "admin_tab_analyse": "Analisi camera",
     "admin_guide_title": "Guida: Inserire nuove solargrafie",
     "admin_guide_intro": "Breve guida passo passo per i collaboratori: come inserire nuovi dati in modo pulito e completo.",
     "admin_guide_step1_title": "Creare un nuovo elemento e campi obbligatori",
@@ -168,6 +221,7 @@ window.adminTranslations = {
   "uk": {
     "admin_tab_countries": "Країни",
     "admin_tab_guide": "Інструкція",
+    "admin_tab_analyse": "Аналіз камер",
     "admin_guide_title": "Інструкція: Додавання нових соларографій",
     "admin_guide_intro": "Коротка покрокова інструкція для учасників — як охайно та повно вносити нові записи.",
     "admin_guide_step1_title": "Створення запису та обов’язкові поля",
@@ -200,6 +254,48 @@ window.adminTranslations = {
   "ru": {
     "admin_tab_countries": "Страны",
     "admin_tab_guide": "Инструкция",
+    "admin_tab_analyse": "Анализ камер",
+    "admin_analyse_title": "Анализ камер и 3D-модель (HELIOS-D)",
+    "admin_analyse_intro": "Научное сравнение пивной банки, круглой банки (бумага на дне) и прямоугольной коробки (47°–52° N) с интерактивной 3D-анимацией и презентацией на 5 слайдов (DE/RU).",
+    "admin_analyse_kpi1": "Высота в полдень: лето / зима (47° N)",
+    "admin_analyse_kpi2": "Панорама HELIOS-D (13×18 см гориз.)",
+    "admin_analyse_kpi3": "Фольга нерж. (Ø 0,31 мм · 77 % при 66°)",
+    "admin_analyse_kpi4": "Ярче летний полдень (2,6 % → 15,1 %)",
+    "admin_analyse_kpi5": "DIY-бюджет (~60 CHF в серии)",
+    "admin_analyse_view_3d": "3D-модель HELIOS-D",
+    "admin_analyse_view_slides": "Презентация 5 слайдов (DE/RU)",
+    "admin_analyse_reload": "Обновить",
+    "admin_analyse_fullscreen": "На весь экран ↗",
+    "admin_analyse_warn_title": "Важная поправка: инверсия камеры-обскуры",
+    "admin_analyse_warn_b1": "Лучи пересекаются в отверстии, поэтому высокое летнее солнце (66,4°) проецируется вниз фотобумаги.",
+    "admin_analyse_warn_b2": "Отверстие должно быть ВЫСОКО (15–22 % ниже верхнего края бумаги, например 22 мм сверху / 105 мм небо снизу).",
+    "admin_analyse_warn_b3": "Обязательна фольга 0,025 мм: стенка пивной банки 0,11 мм пропускает при 66,4° лишь 9,5 % света (туннельный эффект).",
+    "admin_analyse_shapes_title": "Сравнение 3 форм камеры",
+    "admin_analyse_a_title": "(A) Пивная банка · Цилиндр",
+    "admin_analyse_a_1": "Равная яркость по горизонту: E(θ,α) = cos⁴(α) — без падения света по краям.",
+    "admin_analyse_a_2": "Оптимум: Ø 66 × 160 мм, 13×18 см гориз., Ø 0,33 мм (f/200), наклон +15° (155°–174° Г).",
+    "admin_analyse_a_3": "Лучше для: классика 6–12 мес., Альпы, озёра, город.",
+    "admin_analyse_a_4": "Минусы: изолента портится от УФ/мороза, мнется, путают с мусором.",
+    "admin_analyse_b_title": "(B) Круглая банка · Дно",
+    "admin_analyse_b_1": "Круг-тондо 360° (деревья растут внутрь); равноденствие — прямая линия.",
+    "admin_analyse_b_2": "Оптимум: Ø 150 мм, глубина f = 25 мм, Ø 0,21 мм (f/119), фольга 0,025 мм обязательна.",
+    "admin_analyse_b_3": "Лучше для: лесная поляна, двор-колодец, зенит-арт.",
+    "admin_analyse_b_4": "Минусы: нет горизонта, зима очень тёмная (1,3 %), отверстие сверху открыто осадкам.",
+    "admin_analyse_c_title": "(C) Прямоугольная коробка",
+    "admin_analyse_c_1": "Прямолинейная проекция: все стены зданий и горизонт строго прямые.",
+    "admin_analyse_c_2": "Оптимум: 13×18 см плоско, f = 35–50 мм, Ø 0,25–0,29 мм (121°–137° Г).",
+    "admin_analyse_c_3": "Лучше для: архитектура, мосты, воркшопы и тесты 1–4 недели.",
+    "admin_analyse_c_4": "Минусы: до 125× темнее в углах (cos⁴·cos⁴), летние дуги обрезаны по бокам.",
+    "admin_analyse_opt_title": "HELIOS-D против SOLAR-D90 (синтез конструкции)",
+    "admin_analyse_th_param": "Параметр",
+    "admin_analyse_row_geom": "Геометрия",
+    "admin_analyse_hd_geom": "Коаксиальный D-профиль (R = 57,3 мм, x = 0)",
+    "admin_analyse_d90_geom": "Эксцентричный D-профиль (Ø 90 мм, x = +34 мм)",
+    "admin_analyse_row_fov": "Горизонтальный FOV",
+    "admin_analyse_row_edge": "Яркость горизонт ±70°",
+    "admin_analyse_row_pin": "Фокус / отверстие",
+    "admin_analyse_row_cli": "Климат и бумага",
+    "admin_analyse_cli_val": "IP65, двойной лабиринт, кольца EPDM, клапан ePTFE M12×1,5, 28 г силикагеля, 13×18 см PE/RC без клея",
     "admin_guide_title": "Инструкция: Добавление новых соларографий",
     "admin_guide_intro": "Краткая пошаговая инструкция для участников — как аккуратно и полно вносить новые записи.",
     "admin_guide_step1_title": "Создание записи и обязательные поля",
@@ -232,6 +328,7 @@ window.adminTranslations = {
   "es": {
     "admin_tab_countries": "Países",
     "admin_tab_guide": "Guía",
+    "admin_tab_analyse": "Análisis cámara",
     "admin_guide_title": "Guía: Registrar nuevas solarigrafías",
     "admin_guide_intro": "Guía rápida paso a paso para colaboradores: cómo registrar nuevas entradas de forma limpia y completa.",
     "admin_guide_step1_title": "Crear nueva entrada y campos obligatorios",
@@ -343,6 +440,7 @@ function applyAdminTranslations() {
     adminLangSelect.value = currentLang;
   }
   document.documentElement.lang = currentLang;
+  if (typeof syncAnalyseLang === "function") syncAnalyseLang(currentLang);
 }
 
 if (adminLangSelect) {
@@ -1700,6 +1798,7 @@ function switchTab(tabId) {
   // Hide alle Tabs
   tabSolargrafien.classList.add("hidden");
   if (tabGuide) tabGuide.classList.add("hidden");
+  if (tabAnalyse) tabAnalyse.classList.add("hidden");
   tabTranslations.classList.add("hidden");
   tabUsers.classList.add("hidden");
   if (tabCountries) tabCountries.classList.add("hidden");
@@ -1707,6 +1806,7 @@ function switchTab(tabId) {
   // Reset Buttons
   tabBtnSolargrafien.classList.replace("btn", "btn-secondary");
   if (tabBtnGuide) tabBtnGuide.classList.replace("btn", "btn-secondary");
+  if (tabBtnAnalyse) tabBtnAnalyse.classList.replace("btn", "btn-secondary");
   tabBtnTranslations.classList.replace("btn", "btn-secondary");
   tabBtnUsers.classList.replace("btn", "btn-secondary");
   if (tabBtnCountries) tabBtnCountries.classList.replace("btn", "btn-secondary");
@@ -1719,6 +1819,11 @@ function switchTab(tabId) {
     if (tabGuide) tabGuide.classList.remove("hidden");
     if (tabBtnGuide) tabBtnGuide.classList.replace("btn-secondary", "btn");
     applyAdminTranslations();
+  } else if (tabId === "analyse") {
+    if (tabAnalyse) tabAnalyse.classList.remove("hidden");
+    if (tabBtnAnalyse) tabBtnAnalyse.classList.replace("btn-secondary", "btn");
+    applyAdminTranslations();
+    ensureAnalyseView(activeAnalyseView);
   } else if (tabId === "translations") {
     tabTranslations.classList.remove("hidden");
     tabBtnTranslations.classList.replace("btn-secondary", "btn");
@@ -1738,10 +1843,95 @@ tabBtnSolargrafien.addEventListener("click", () => switchTab("solargrafien"));
 if (tabBtnGuide) {
   tabBtnGuide.addEventListener("click", () => switchTab("guide"));
 }
+if (tabBtnAnalyse) {
+  tabBtnAnalyse.addEventListener("click", () => switchTab("analyse"));
+}
 tabBtnTranslations.addEventListener("click", () => switchTab("translations"));
 tabBtnUsers.addEventListener("click", () => switchTab("users"));
 if (tabBtnCountries) {
   tabBtnCountries.addEventListener("click", () => switchTab("countries"));
+}
+
+// ----------------------------------------------------
+// KAMERA-ANALYSE & 3D-MODELL (HELIOS-D)
+// ----------------------------------------------------
+let activeAnalyseView = "3d";
+const analyseFrame3d = document.getElementById("analyse-iframe-3d");
+const analyseFrameSlides = document.getElementById("analyse-iframe-slides");
+const btnAnalyseView3d = document.getElementById("btn-analyse-view-3d");
+const btnAnalyseViewSlides = document.getElementById("btn-analyse-view-slides");
+const btnAnalyseReload = document.getElementById("btn-analyse-reload");
+const btnAnalyseFullscreen = document.getElementById("btn-analyse-fullscreen");
+
+function getAnalyseEmbedLang(rawLang) {
+  const l = rawLang || localStorage.getItem("app_lang") || document.documentElement.lang || "de";
+  return l === "ru" ? "ru" : "de";
+}
+
+function ensureAnalyseView(view) {
+  activeAnalyseView = view === "slides" ? "slides" : "3d";
+  const embedLang = getAnalyseEmbedLang();
+  const isSlides = activeAnalyseView === "slides";
+
+  if (btnAnalyseView3d) {
+    btnAnalyseView3d.classList.toggle("btn-secondary", isSlides);
+  }
+  if (btnAnalyseViewSlides) {
+    btnAnalyseViewSlides.classList.toggle("btn-secondary", !isSlides);
+  }
+  if (analyseFrame3d) analyseFrame3d.classList.toggle("hidden", isSlides);
+  if (analyseFrameSlides) analyseFrameSlides.classList.toggle("hidden", !isSlides);
+
+  const activeFrame = isSlides ? analyseFrameSlides : analyseFrame3d;
+  if (activeFrame && !activeFrame.getAttribute("src")) {
+    const base = activeFrame.getAttribute("data-src");
+    if (base) activeFrame.setAttribute("src", `${base}&lang=${embedLang}`);
+  }
+  if (btnAnalyseFullscreen) {
+    btnAnalyseFullscreen.setAttribute(
+      "href",
+      isSlides
+        ? `analyse/praesentation-solargrafie.html?lang=${embedLang}`
+        : `analyse/helios-d-3d-modell.html?lang=${embedLang}`,
+    );
+  }
+  syncAnalyseLang(embedLang);
+}
+
+function syncAnalyseLang(rawLang) {
+  const targetLang = getAnalyseEmbedLang(rawLang);
+  [analyseFrame3d, analyseFrameSlides].forEach((frame) => {
+    if (frame && frame.contentWindow && frame.getAttribute("src")) {
+      frame.contentWindow.postMessage(
+        { type: "setLang", lang: targetLang },
+        window.location.origin,
+      );
+    }
+  });
+  if (btnAnalyseFullscreen) {
+    btnAnalyseFullscreen.setAttribute(
+      "href",
+      activeAnalyseView === "slides"
+        ? `analyse/praesentation-solargrafie.html?lang=${targetLang}`
+        : `analyse/helios-d-3d-modell.html?lang=${targetLang}`,
+    );
+  }
+}
+
+if (btnAnalyseView3d) {
+  btnAnalyseView3d.addEventListener("click", () => ensureAnalyseView("3d"));
+}
+if (btnAnalyseViewSlides) {
+  btnAnalyseViewSlides.addEventListener("click", () => ensureAnalyseView("slides"));
+}
+if (btnAnalyseReload) {
+  btnAnalyseReload.addEventListener("click", () => {
+    const activeFrame = activeAnalyseView === "slides" ? analyseFrameSlides : analyseFrame3d;
+    if (activeFrame) {
+      const base = activeFrame.getAttribute("data-src");
+      if (base) activeFrame.setAttribute("src", `${base}&lang=${getAnalyseEmbedLang()}`);
+    }
+  });
 }
 
 // ----------------------------------------------------

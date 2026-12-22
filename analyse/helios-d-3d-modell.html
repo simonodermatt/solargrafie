@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELIOS-D · Interaktives 3D-Modell & Strahlengang</title>
+<style>
+  :root {
+    --bg: #070c18;
+    --panel: rgba(14, 22, 40, 0.9);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.16);
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --red: #fb7185;
+    --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "DejaVu Sans", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); overflow: hidden;
+  }
+  .layout { display: grid; grid-template-columns: 1fr 310px; width: 100%; height: 100%; }
+
+  /* Viewport */
+  .viewport {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 75% 55% at 50% 42%, rgba(30, 58, 110, 0.32), transparent 72%),
+      radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.08), transparent 45%),
+      linear-gradient(180deg, #060a14 0%, #0b1326 100%);
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; gap: 12px;
+  }
+  .hud-top > * { pointer-events: auto; }
+  .title-badge {
+    background: rgba(8, 13, 26, 0.78); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 14px;
+  }
+  .title-badge h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .title-badge h1 span { color: var(--gold); }
+  .title-badge p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .lang-switch {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: rgba(14, 22, 40, 0.85);
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .lang-btn.active { background: var(--gold); color: #080d1a; }
+
+  .hud-bottom {
+    position: absolute; bottom: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .telemetry {
+    background: rgba(8, 13, 26, 0.8); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 13px; display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 11px; pointer-events: auto;
+  }
+  .tel-item .lbl { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tel-item .val { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 1px; }
+  .tel-item .val.gold { color: var(--gold); }
+  .tel-item .val.cyan { color: var(--cyan); }
+  .tel-item .val.green { color: var(--green); }
+  .tel-item .val.red { color: var(--red); }
+
+  .drag-hint {
+    background: rgba(8, 13, 26, 0.72); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 12px; font-size: 10.5px; color: var(--muted);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--panel); border-left: 1px solid var(--border);
+    padding: 16px 15px; display: flex; flex-direction: column; gap: 13px;
+    overflow-y: auto;
+  }
+  .sec { display: flex; flex-direction: column; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.14); }
+  .sec:last-child { border-bottom: none; padding-bottom: 0; }
+  .sec-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
+
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.035); color: var(--text);
+    padding: 7px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all .15s;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+  .btn.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  .btn-full { width: 100%; }
+
+  .slider-row { display: flex; flex-direction: column; gap: 4px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 11.5px; color: #dbe5f3; font-weight: 600; }
+  .slider-row label span { color: var(--gold); font-variant-numeric: tabular-nums; }
+  input[type=range] {
+    width: 100%; accent-color: var(--gold); cursor: pointer; height: 5px;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: #dbe5f3; padding: 3px 0;
+  }
+  .switch {
+    width: 38px; height: 21px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.08); position: relative; cursor: pointer; transition: .18s;
+  }
+  .switch::after {
+    content: ""; position: absolute; width: 15px; height: 15px; border-radius: 50%;
+    background: #cbd5e1; top: 2px; left: 2px; transition: .18s;
+  }
+  .switch.on { background: var(--gold); border-color: var(--gold); }
+  .switch.on::after { left: 19px; background: #080d1a; }
+
+  .legend { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .leg-row { display: flex; align-items: center; gap: 7px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  @media (max-width: 860px) {
+    html, body { overflow: auto; }
+    .layout { grid-template-columns: 1fr; grid-template-rows: 62vh auto; height: auto; min-height: 100vh; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="viewport">
+    <canvas id="scene"></canvas>
+
+    <div class="hud-top">
+      <div class="title-badge">
+        <h1>HELIOS-D <span>3D</span></h1>
+        <p data-i18n="subtitle">Koaxiales D-Profil · R = 57,3 mm · 13×18 cm · 178° H-FOV · 47° N</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="praesentation-solargrafie.html" data-i18n="backSlides">← 5 Folien</a>
+        <div class="lang-switch">
+          <button class="lang-btn active" id="btnDE" onclick="setLang('de')">DE</button>
+          <button class="lang-btn" id="btnRU" onclick="setLang('ru')">RU</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="telemetry">
+        <div class="tel-item"><div class="lbl" data-i18n="tel_season">Jahreszeit</div><div class="val gold" id="telSeason">Sommer</div></div>
+        <div class="tel-item"><div class="lbl" data-i18n="tel_elev">Sonnenhöhe h</div><div class="val" id="telElev">66,4°</div></div>
+        <div class="tel-item"><div class="lbl" data-i18n="tel_az">Azimut ab S</div><div class="val" id="telAz">0°</div></div>
+        <div class="tel-item"><div class="lbl" data-i18n="tel_hit">Papier z (inv.)</div><div class="val cyan" id="telHit">−71,8 mm</div></div>
+        <div class="tel-item"><div class="lbl" data-i18n="tel_irr">Helligkeit E</div><div class="val green" id="telIrr">15,1 %</div></div>
+      </div>
+      <div class="drag-hint" data-i18n="drag_hint">Ziehen: Drehen · Mausrad: Zoom</div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sec">
+      <div class="sec-title" data-i18n="sec_views">Ansichten</div>
+      <div class="btn-grid">
+        <button class="btn active" id="v34" onclick="setPreset('hero')" data-i18n="v_hero">3/4-Ansicht</button>
+        <button class="btn" id="vCut" onclick="setPreset('cutaway')" data-i18n="v_cut">Schnitt + Ray</button>
+        <button class="btn" id="vExp" onclick="setPreset('explode')" data-i18n="v_exp">Explosion</button>
+        <button class="btn" id="vSide" onclick="setPreset('side')" data-i18n="v_side">Seitenansicht</button>
+      </div>
+      <div class="slider-row" style="margin-top:4px;">
+        <label><span data-i18n="lbl_explode">Explosionsansicht</span><span id="valExplode">0%</span></label>
+        <input type="range" id="rngExplode" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title" data-i18n="sec_sun">Sonnenbahn-Animation (47° N)</div>
+      <div class="btn-grid">
+        <button class="btn active" id="btnPlay" onclick="togglePlay()" data-i18n="btn_pause">⏸ Pause</button>
+        <button class="btn" onclick="resetTrails()" data-i18n="btn_clear">↺ Spuren neu</button>
+      </div>
+      <div class="btn-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <button class="btn active" id="sAll" onclick="setSeason('all')" data-i18n="s_all">Alle</button>
+        <button class="btn" id="sSum" onclick="setSeason('summer')" data-i18n="s_sum">Sommer</button>
+        <button class="btn" id="sWin" onclick="setSeason('winter')" data-i18n="s_win">Winter</button>
+      </div>
+      <div class="slider-row">
+        <label><span data-i18n="lbl_hour">Tageszeit (Süd = 12:00)</span><span id="valHour">12:00</span></label>
+        <input type="range" id="rngHour" min="-85" max="85" value="0" step="0.5">
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title" data-i18n="sec_hw">Konstruktion & Optionen</div>
+      <div class="toggle-row">
+        <span data-i18n="tg_cut">Transparenz / Schnitt</span>
+        <button class="switch on" id="tgCut" onclick="toggleOpt('cutaway')"></button>
+      </div>
+      <div class="toggle-row">
+        <span data-i18n="tg_tilt">Neigung +15° (vs. 0°)</span>
+        <button class="switch on" id="tgTilt" onclick="toggleOpt('tilt')"></button>
+      </div>
+      <div class="toggle-row">
+        <span data-i18n="tg_shutter">Verschluss offen</span>
+        <button class="switch on" id="tgShutter" onclick="toggleOpt('shutter')"></button>
+      </div>
+      <div class="toggle-row">
+        <span data-i18n="tg_rot">Auto-Drehung</span>
+        <button class="switch" id="tgRot" onclick="toggleOpt('autoRot')"></button>
+      </div>
+      <div class="toggle-row">
+        <span data-i18n="tg_planar">Plan-Einsatz (Architektur)</span>
+        <button class="switch" id="tgPlanar" onclick="toggleOpt('planar')"></button>
+      </div>
+      <div class="btn-grid" style="margin-top:3px;">
+        <button class="btn active" id="cUrban" onclick="setFinish('urban')" data-i18n="fin_urban">Urban Grau</button>
+        <button class="btn" id="cNature" onclick="setFinish('nature')" data-i18n="fin_nature">Natur Oliv</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title" data-i18n="sec_legend">Legende Baugruppen</div>
+      <div class="legend">
+        <div class="leg-row"><span class="leg-dot" style="background:#f59e0b;"></span><span data-i18n="lg_sun">Sonnenstrahl & Sommerbahn (66,4°)</span></div>
+        <div class="leg-row"><span class="leg-dot" style="background:#38bdf8;"></span><span data-i18n="lg_eq">Äquinoktium (43,0°) & ePTFE-Ventil</span></div>
+        <div class="leg-row"><span class="leg-dot" style="background:#a78bfa;"></span><span data-i18n="lg_win">Winterbahn (19,6°)</span></div>
+        <div class="leg-row"><span class="leg-dot" style="background:#e2e8f0;"></span><span data-i18n="lg_paper">13×18 cm PE/RC-Papier (gebogen)</span></div>
+        <div class="leg-row"><span class="leg-dot" style="background:#ef4444;"></span><span data-i18n="lg_seal">EPDM-O-Ringe + Doppel-Lichtfalle</span></div>
+        <div class="leg-row"><span class="leg-dot" style="background:#fb923c;"></span><span data-i18n="lg_silica">Silicagel Orange (28 g, trocken)</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const I18N = {
+  de: {
+    subtitle: "Koaxiales D-Profil · R = 57,3 mm · 13×18 cm · 178° H-FOV · 47° N",
+    backSlides: "← 5 Folien",
+    tel_season: "Jahreszeit", tel_elev: "Sonnenhöhe h", tel_az: "Azimut ab S",
+    tel_hit: "Papier z (inv.)", tel_irr: "Helligkeit E",
+    drag_hint: "Ziehen: Drehen · Mausrad: Zoom",
+    sec_views: "Ansichten", v_hero: "3/4-Ansicht", v_cut: "Schnitt + Ray", v_exp: "Explosion", v_side: "Seitenansicht",
+    lbl_explode: "Explosionsansicht",
+    sec_sun: "Sonnenbahn-Animation (47° N)", btn_pause: "⏸ Pause", btn_play: "▶ Start", btn_clear: "↺ Spuren neu",
+    s_all: "Alle", s_sum: "Sommer", s_win: "Winter",
+    lbl_hour: "Tageszeit (Süd = 12:00)",
+    sec_hw: "Konstruktion & Optionen",
+    tg_cut: "Transparenz / Schnitt", tg_tilt: "Neigung +15° (vs. 0°)",
+    tg_shutter: "Verschluss offen", tg_rot: "Auto-Drehung", tg_planar: "Plan-Einsatz (Architektur)",
+    fin_urban: "Urban Grau", fin_nature: "Natur Oliv",
+    sec_legend: "Legende Baugruppen",
+    lg_sun: "Sonnenstrahl & Sommerbahn (66,4°)",
+    lg_eq: "Äquinoktium (43,0°) & ePTFE-Ventil",
+    lg_win: "Winterbahn (19,6°)",
+    lg_paper: "13×18 cm PE/RC-Papier (gebogen)",
+    lg_seal: "EPDM-O-Ringe + Doppel-Lichtfalle",
+    lg_silica: "Silicagel Orange (28 g, trocken)",
+    name_summer: "Sommer", name_equinox: "Äquinoktium", name_winter: "Winter"
+  },
+  ru: {
+    subtitle: "Коаксиальный D-профиль · R = 57,3 мм · 13×18 см · 178° · 47° N",
+    backSlides: "← 5 слайдов",
+    tel_season: "Сезон", tel_elev: "Высота h", tel_az: "Азимут от Ю",
+    tel_hit: "Бумага z (инв.)", tel_irr: "Яркость E",
+    drag_hint: "Тянуть: вращать · Колесо: зум",
+    sec_views: "Ракурсы", v_hero: "3/4-вид", v_cut: "Разрез + луч", v_exp: "Взрыв-схема", v_side: "Вид сбоку",
+    lbl_explode: "Разборка (взрыв)",
+    sec_sun: "Анимация солнца (47° N)", btn_pause: "⏸ Пауза", btn_play: "▶ Старт", btn_clear: "↺ Сброс дуг",
+    s_all: "Все", s_sum: "Лето", s_win: "Зима",
+    lbl_hour: "Время (Юг = 12:00)",
+    sec_hw: "Конструкция и опции",
+    tg_cut: "Прозрачность / разрез", tg_tilt: "Наклон +15° (или 0°)",
+    tg_shutter: "Затвор открыт", tg_rot: "Автовращение", tg_planar: "Плоская вставка (архит.)",
+    fin_urban: "Город (серый)", fin_nature: "Лес (олива)",
+    sec_legend: "Узлы камеры",
+    lg_sun: "Солнечный луч и лето (66,4°)",
+    lg_eq: "Равноденствие (43,0°) и ePTFE",
+    lg_win: "Зимняя дуга (19,6°)",
+    lg_paper: "Бумага 13×18 см PE/RC",
+    lg_seal: "Кольца EPDM + лабиринт",
+    lg_silica: "Силикагель 28 г (оранж.)",
+    name_summer: "Лето", name_equinox: "Равноденствие", name_winter: "Зима"
+  }
+};
+
+let lang = 'de';
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+
+// State
+const state = {
+  yaw: 0.68,
+  pitch: 0.24,
+  zoom: 1.0,
+  targetYaw: 0.68,
+  targetPitch: 0.24,
+  targetZoom: 1.0,
+  explode: 0.0,
+  targetExplode: 0.0,
+  cutaway: true,
+  tilt: true,
+  shutter: true,
+  autoRot: false,
+  planar: false,
+  finish: 'urban',
+  playing: true,
+  seasonMode: 'all',
+  hourAngle: -65,
+  seasonIdx: 0, // 0=summer, 1=equinox, 2=winter
+  shutterAnim: 1.0,
+  tiltAnim: 15.0
+};
+
+const SEASONS = [
+  { key: 'summer',  dec: 23.44,  color: '#f59e0b', glow: '#fde047' },
+  { key: 'equinox', dec: 0.0,    color: '#38bdf8', glow: '#bae6fd' },
+  { key: 'winter',  dec: -23.44, color: '#a78bfa', glow: '#e9d5ff' }
+];
+const FINISHES = {
+  urban:  { outer: [74, 86, 102],  lid: [52, 62, 76],  inner: [24, 30, 42], visor: [64, 74, 88], plaque: [92, 104, 120] },
+  nature: { outer: [84, 92, 68],   lid: [62, 70, 50],  inner: [24, 28, 22], visor: [72, 80, 58], plaque: [104, 112, 86] }
+};
+
+// Geometry constants (mm -> 3D coordinates: +x = front/pinhole facing, +y = up, +z = left/right)
+// Centered at pinhole axis (x = 0, y = 0 is vertical center of camera)
+// Back curved cylinder has center at x = 0, z = 0, radius R = 57.3, spanning x <= 0!
+const R_IN = 57.3;
+const WALL = 4.2;
+const R_OUT = R_IN + WALL;
+const Y_BOT = -82;   // bottom outer base
+const Y_CAV_BOT = -58; // bottom of film chamber (above 20mm silica chamber)
+const Y_CAV_TOP = 69;  // top of film chamber (height = 127mm = exact 13x18 short edge!)
+const Y_TOP = 82;    // lid top
+const Y_PIN = Y_CAV_TOP - 22; // +47mm! (22mm below top edge, 105mm sky margin below!)
+
+let trails = []; // stored hit points [{s, y, seasonIdx, color}]
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btnDE').classList.toggle('active', l === 'de');
+  document.getElementById('btnRU').classList.toggle('active', l === 'ru');
+  const d = I18N[l];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (d[k] !== undefined) el.textContent = d[k];
+  });
+  document.getElementById('btnPlay').textContent = state.playing ? d.btn_pause : d.btn_play;
+}
+
+function setPreset(p) {
+  ['v34','vCut','vExp','vSide'].forEach(id => document.getElementById(id).classList.remove('active'));
+  if (p === 'hero') {
+    document.getElementById('v34').classList.add('active');
+    state.targetYaw = 0.68; state.targetPitch = 0.24; state.targetZoom = 1.0;
+    state.targetExplode = 0; state.cutaway = false;
+  } else if (p === 'cutaway') {
+    document.getElementById('vCut').classList.add('active');
+    state.targetYaw = 0.92; state.targetPitch = 0.18; state.targetZoom = 1.05;
+    state.targetExplode = 0; state.cutaway = true;
+  } else if (p === 'explode') {
+    document.getElementById('vExp').classList.add('active');
+    state.targetYaw = 0.72; state.targetPitch = 0.28; state.targetZoom = 0.78;
+    state.targetExplode = 1; state.cutaway = true;
+  } else if (p === 'side') {
+    document.getElementById('vSide').classList.add('active');
+    state.targetYaw = 1.54; state.targetPitch = 0.04; state.targetZoom = 1.02;
+    state.targetExplode = 0; state.cutaway = true;
+  }
+  document.getElementById('tgCut').classList.toggle('on', state.cutaway);
+  document.getElementById('rngExplode').value = Math.round(state.targetExplode * 100);
+  document.getElementById('valExplode').textContent = Math.round(state.targetExplode * 100) + '%';
+}
+
+function toggleOpt(k) {
+  state[k] = !state[k];
+  const map = { cutaway:'tgCut', tilt:'tgTilt', shutter:'tgShutter', autoRot:'tgRot', planar:'tgPlanar' };
+  document.getElementById(map[k]).classList.toggle('on', state[k]);
+  if (k === 'tilt' || k === 'planar') trails = [];
+}
+
+function setFinish(f) {
+  state.finish = f;
+  document.getElementById('cUrban').classList.toggle('active', f === 'urban');
+  document.getElementById('cNature').classList.toggle('active', f === 'nature');
+}
+
+function togglePlay() {
+  state.playing = !state.playing;
+  document.getElementById('btnPlay').textContent = state.playing ? I18N[lang].btn_pause : I18N[lang].btn_play;
+}
+
+function setSeason(m) {
+  state.seasonMode = m;
+  ['sAll','sSum','sWin'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(m === 'all' ? 'sAll' : (m === 'summer' ? 'sSum' : 'sWin')).classList.add('active');
+  if (m === 'summer') state.seasonIdx = 0;
+  else if (m === 'winter') state.seasonIdx = 2;
+  else state.seasonIdx = 0;
+  state.hourAngle = -75;
+  trails = [];
+}
+
+function resetTrails() { trails = []; state.hourAngle = -78; }
+
+document.getElementById('rngExplode').addEventListener('input', e => {
+  state.targetExplode = e.target.value / 100;
+  state.explode = state.targetExplode;
+  document.getElementById('valExplode').textContent = e.target.value + '%';
+});
+document.getElementById('rngHour').addEventListener('input', e => {
+  state.hourAngle = parseFloat(e.target.value);
+  state.playing = false;
+  document.getElementById('btnPlay').textContent = I18N[lang].btn_play;
+});
+
+// Pointer Orbit Controls
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', e => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  state.targetYaw -= dx * 0.009;
+  state.targetPitch = Math.max(-1.05, Math.min(1.05, state.targetPitch + dy * 0.008));
+  state.yaw = state.targetYaw; state.pitch = state.targetPitch;
+});
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.targetZoom = Math.max(0.55, Math.min(2.1, state.targetZoom * (e.deltaY > 0 ? 0.92 : 1.09)));
+}, { passive: false });
+
+// Math helpers
+function vecAdd(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function vecSub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function vecCross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function vecDot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+function vecNorm(a){ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+
+function rotZ(p, rad) { // tilt camera around z axis (front +x tilts UP toward +y)
+  const c = Math.cos(rad), s = Math.sin(rad);
+  return [p[0]*c - p[1]*s, p[0]*s + p[1]*c, p[2]];
+}
+function rotCam(p) {
+  const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+  const x1 = p[0]*cy + p[2]*sy;
+  const z1 = -p[0]*sy + p[2]*cy;
+  const y2 = p[1]*cp - z1*sp;
+  const z2 = p[1]*sp + z1*cp;
+  return [x1, y2, z2];
+}
+function project(p, W, H, scale) {
+  const v = rotCam(p);
+  const dist = 560;
+  const persp = dist / (dist - v[2]);
+  return { x: W * 0.5 + v[0] * scale * persp, y: H * 0.52 - v[1] * scale * persp, z: v[2], persp };
+}
+
+function shadeColor(rgb, n, alpha=1) {
+  const light1 = vecNorm([0.55, 0.72, 0.42]);
+  const light2 = vecNorm([-0.6, 0.25, -0.5]);
+  const d1 = Math.max(0, vecDot(n, light1));
+  const d2 = Math.max(0, vecDot(n, light2));
+  const rim = Math.max(0, 1 - Math.abs(n[2]));
+  const f = 0.34 + 0.62 * d1 + 0.22 * d2 + 0.08 * rim;
+  const r = Math.min(255, Math.round(rgb[0] * f));
+  const g = Math.min(255, Math.round(rgb[1] * f));
+  const b = Math.min(255, Math.round(rgb[2] * f));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function pushFace(faces, pts, rgb, alpha=1, stroke=null, strokeW=0.7) {
+  const e1 = vecSub(pts[1], pts[0]);
+  const e2 = vecSub(pts[2], pts[0]);
+  let n = vecNorm(vecCross(e1, e2));
+  // Transform normal into camera space for lighting & depth
+  const rn = rotCam(n);
+  const proj = pts.map(p => rotCam(p));
+  let avgZ = 0;
+  for (const v of proj) avgZ += v[2];
+  avgZ /= proj.length;
+  faces.push({ pts, rn, avgZ, rgb, alpha, stroke, strokeW });
+}
+
+function addBox(faces, x0, x1, y0, y1, z0, z1, off, rgb, alpha=1, stroke='rgba(255,255,255,0.12)', tiltRad=0) {
+  const tf = (x,y,z) => rotZ([x+off[0], y+off[1], z+off[2]], tiltRad);
+  const p = [
+    tf(x0,y0,z0), tf(x1,y0,z0), tf(x1,y1,z0), tf(x0,y1,z0),
+    tf(x0,y0,z1), tf(x1,y0,z1), tf(x1,y1,z1), tf(x0,y1,z1)
+  ];
+  pushFace(faces, [p[4],p[5],p[6],p[7]], rgb, alpha, stroke); // +z
+  pushFace(faces, [p[1],p[0],p[3],p[2]], rgb, alpha, stroke); // -z
+  pushFace(faces, [p[5],p[1],p[2],p[6]], rgb, alpha, stroke); // +x
+  pushFace(faces, [p[0],p[4],p[7],p[3]], rgb, alpha, stroke); // -x
+  pushFace(faces, [p[7],p[6],p[2],p[3]], rgb, alpha, stroke); // +y
+  pushFace(faces, [p[0],p[1],p[5],p[4]], rgb, alpha, stroke); // -y
+}
+
+function addHalfCyl(faces, r, y0, y1, segs, off, rgb, alpha=1, stroke='rgba(255,255,255,0.08)', tiltRad=0, caps=false, aStart=Math.PI*0.5, aEnd=Math.PI*1.5) {
+  const tf = (x,y,z) => rotZ([x+off[0], y+off[1], z+off[2]], tiltRad);
+  const topPts = [], botPts = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = aStart + (aEnd - aStart) * (i / segs);
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    botPts.push(tf(x, y0, z));
+    topPts.push(tf(x, y1, z));
+  }
+  for (let i = 0; i < segs; i++) {
+    pushFace(faces, [botPts[i], botPts[i+1], topPts[i+1], topPts[i]], rgb, alpha, stroke);
+  }
+  if (caps) {
+    pushFace(faces, topPts.slice(), rgb, alpha, stroke);
+    pushFace(faces, botPts.slice().reverse(), rgb, alpha, stroke);
+  }
+}
+
+function addRing(faces, r, y, thick, segs, off, rgb, tiltRad=0) {
+  const tf = (x,y,z) => rotZ([x+off[0], y+off[1], z+off[2]], tiltRad);
+  for (let i = 0; i < segs; i++) {
+    const a0 = Math.PI * 0.5 + Math.PI * (i / segs);
+    const a1 = Math.PI * 0.5 + Math.PI * ((i + 1) / segs);
+    const p0 = tf(Math.cos(a0)*r, y, Math.sin(a0)*r);
+    const p1 = tf(Math.cos(a1)*r, y, Math.sin(a1)*r);
+    const p2 = tf(Math.cos(a1)*r, y+thick, Math.sin(a1)*r);
+    const p3 = tf(Math.cos(a0)*r, y+thick, Math.sin(a0)*r);
+    pushFace(faces, [p0,p1,p2,p3], rgb, 1, null);
+  }
+  // Front straight seal segment
+  addBox(faces, 0, thick, y, y+thick, -r, r, off, rgb, 1, null, tiltRad);
+}
+
+// Compute sun direction & camera hit point (47°N)
+function computeSun(decDeg, Hdeg, tiltDeg) {
+  const lat = 47.0 * Math.PI / 180;
+  const dec = decDeg * Math.PI / 180;
+  const H = Hdeg * Math.PI / 180;
+  const sinH = Math.sin(lat)*Math.sin(dec) + Math.cos(lat)*Math.cos(dec)*Math.cos(H);
+  if (sinH < 0.01) return null;
+  const h = Math.asin(sinH);
+  const sinA = Math.cos(dec)*Math.sin(H)/Math.cos(h);
+  const cosA = (Math.sin(h)*Math.sin(lat) - Math.sin(dec))/(Math.cos(h)*Math.cos(lat));
+  const A = Math.atan2(sinA, cosA); // 0=South, + = West
+
+  // World vector FROM camera TO sun (+x = South, +y = Up, +z = West)
+  const sx = Math.cos(h)*Math.cos(A);
+  const sy = Math.sin(h);
+  const sz = Math.cos(h)*Math.sin(A);
+
+  // Transform into camera local frame (tilted upward by tiltDeg around Z)
+  const b = tiltDeg * Math.PI / 180;
+  const cx = Math.cos(b)*sx + Math.sin(b)*sy;
+  const cy = -Math.sin(b)*sx + Math.cos(b)*sy;
+  const cz = sz;
+
+  if (cx <= 0.05) return { hDeg: h*180/Math.PI, aDeg: A*180/Math.PI, visible: false, sx, sy, sz };
+
+  const theta = Math.atan2(cz, cx);
+  const alpha = Math.asin(Math.max(-1, Math.min(1, cy)));
+
+  // Hit on curved paper (x^2 + z^2 = R_IN^2, x < 0) OR planar insert (x = -38)
+  let hitLocal, zImg, irr;
+  if (state.planar) {
+    const f = 38;
+    const hy = Y_PIN - f * Math.tan(alpha);
+    const hz = -f * Math.tan(theta);
+    const inPaper = Math.abs(hz) <= 89 && hy >= Y_CAV_BOT && hy <= Y_CAV_TOP;
+    hitLocal = [-f, hy, hz];
+    zImg = hy - Y_PIN;
+    irr = Math.pow(Math.cos(alpha)*Math.cos(theta), 4);
+    return { hDeg: h*180/Math.PI, aDeg: A*180/Math.PI, visible: inPaper, sx, sy, sz, hitLocal, zImg, irr, theta, alpha };
+  } else {
+    // Coaxial D-profile: ray enters (0, Y_PIN, 0) in direction (-cx, -cy, -cz)
+    const rHor = R_IN;
+    const hy = Y_PIN - rHor * Math.tan(alpha);
+    const hx = -rHor * Math.cos(theta);
+    const hz = -rHor * Math.sin(theta);
+    const inPaper = Math.abs(theta * 180 / Math.PI) <= 89 && hy >= Y_CAV_BOT && hy <= Y_CAV_TOP;
+    hitLocal = [hx, hy, hz];
+    zImg = hy - Y_PIN;
+    irr = Math.pow(Math.cos(alpha), 4) * Math.cos(theta);
+    return { hDeg: h*180/Math.PI, aDeg: A*180/Math.PI, visible: inPaper, sx, sy, sz, hitLocal, zImg, irr, theta, alpha };
+  }
+}
+
+let lastTime = performance.now();
+function render(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  // Resize HiDPI
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // Smooth transitions
+  state.zoom += (state.targetZoom - state.zoom) * 0.12;
+  state.explode += (state.targetExplode - state.explode) * 0.12;
+  state.shutterAnim += ((state.shutter ? 1 : 0) - state.shutterAnim) * 0.14;
+  state.tiltAnim += ((state.tilt ? 15 : 0) - state.tiltAnim) * 0.1;
+  if (state.autoRot && !dragging) {
+    state.targetYaw += dt * 0.35;
+    state.yaw = state.targetYaw;
+  }
+
+  // Sun progression
+  if (state.playing && state.shutter) {
+    state.hourAngle += dt * 26;
+    if (state.hourAngle > 82) {
+      state.hourAngle = -82;
+      if (state.seasonMode === 'all') {
+        state.seasonIdx = (state.seasonIdx + 1) % 3;
+      }
+    }
+    document.getElementById('rngHour').value = state.hourAngle.toFixed(1);
+  }
+  const hh = 12 + state.hourAngle / 15;
+  const hStr = `${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.floor((hh % 1)*60)).padStart(2,'0')}`;
+  document.getElementById('valHour').textContent = hStr;
+
+  const season = SEASONS[state.seasonIdx];
+  const sun = computeSun(season.dec, state.hourAngle, state.tiltAnim);
+
+  // Record trail
+  if (sun && sun.visible && state.shutter) {
+    const key = `${state.seasonIdx}:${Math.round(state.hourAngle)}`;
+    if (!trails.some(t => t.key === key)) {
+      trails.push({ key, local: sun.hitLocal, color: season.glow, base: season.color, sIdx: state.seasonIdx });
+      if (trails.length > 520) trails.shift();
+    }
+  }
+
+  // Update telemetry HUD
+  const dict = I18N[lang];
+  document.getElementById('telSeason').textContent = dict['name_' + season.key];
+  document.getElementById('telSeason').style.color = season.color;
+  if (sun) {
+    document.getElementById('telElev').textContent = sun.hDeg.toFixed(1).replace('.', ',') + '°';
+    document.getElementById('telAz').textContent = (sun.aDeg >= 0 ? '+' : '') + sun.aDeg.toFixed(0) + '°';
+    if (sun.hitLocal) {
+      document.getElementById('telHit').textContent = (sun.zImg >= 0 ? '+' : '−') + Math.abs(sun.zImg).toFixed(1).replace('.', ',') + ' mm';
+      const pct = (sun.irr * 100);
+      const irrEl = document.getElementById('telIrr');
+      irrEl.textContent = pct.toFixed(1).replace('.', ',') + ' %';
+      irrEl.className = 'val ' + (pct >= 40 ? 'green' : (pct >= 12 ? 'gold' : 'red'));
+    } else {
+      document.getElementById('telHit').textContent = '—';
+      document.getElementById('telIrr').textContent = '0 %';
+    }
+  }
+
+  const scale = Math.min(W, H) / 285 * state.zoom;
+  const ex = state.explode;
+  const fin = FINISHES[state.finish];
+  const tiltRad = state.tiltAnim * Math.PI / 180;
+  const bodyAlpha = state.cutaway ? 0.34 : 0.96;
+
+  // Draw subtle reference horizon ring/grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56,189,248,0.12)';
+  ctx.lineWidth = 1;
+  const gY = -102;
+  for (let gx = -120; gx <= 120; gx += 40) {
+    const a = project([gx, gY, -120], W, H, scale);
+    const b = project([gx, gY, 120], W, H, scale);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let gz = -120; gz <= 120; gz += 40) {
+    const a = project([-120, gY, gz], W, H, scale);
+    const b = project([120, gY, gz], W, H, scale);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  // Optical axis (horizontal & camera axis)
+  const ax0 = project(rotZ([0, Y_PIN, 0], tiltRad), W, H, scale);
+  const ax1 = project(rotZ([145, Y_PIN, 0], tiltRad), W, H, scale);
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(56,189,248,0.35)';
+  ctx.beginPath(); ctx.moveTo(ax0.x, ax0.y); ctx.lineTo(ax1.x, ax1.y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const faces = [];
+
+  // 1. Rear Curved D-Profile Shell (near side cut open toward viewer when cutaway!)
+  const shellStart = state.cutaway ? Math.PI * 0.86 : Math.PI * 0.5;
+  const shellEnd = Math.PI * 1.5;
+  addHalfCyl(faces, R_OUT, Y_BOT, Y_CAV_TOP + 2, 18, [0,0,0], fin.outer, bodyAlpha, 'rgba(255,255,255,0.1)', tiltRad, false, shellStart, shellEnd);
+  addHalfCyl(faces, R_IN, Y_CAV_BOT, Y_CAV_TOP, 16, [0,0,0], fin.inner, state.cutaway ? 0.2 : 0.9, 'rgba(255,255,255,0.05)', tiltRad, false, shellStart, shellEnd);
+
+  // 2. Front Flat Plate (moves forward slightly in explode view)
+  const fOff = [ex * 48, 0, 0];
+  addBox(faces, 0, 6, Y_BOT, Y_CAV_TOP + 2, -R_OUT, R_OUT, fOff, fin.outer, state.cutaway ? 0.36 : 0.98, 'rgba(255,255,255,0.16)', tiltRad);
+
+  // 3. Top Bayonet Lid + Double Light Labyrinth + Sighting Groove
+  const lOff = [0, ex * 52, 0];
+  addHalfCyl(faces, R_OUT + 2, Y_CAV_TOP + 2, Y_TOP, 18, lOff, fin.lid, 0.96, 'rgba(255,255,255,0.16)', tiltRad, true);
+  addBox(faces, 0, 9, Y_CAV_TOP + 2, Y_TOP, -(R_OUT + 2), R_OUT + 2, lOff, fin.lid, 0.96, 'rgba(255,255,255,0.18)', tiltRad);
+  // Kimme/Korn sighting notch on lid top
+  addBox(faces, -32, 6, Y_TOP, Y_TOP + 3.5, -2, 2, lOff, [180, 190, 205], 1, null, tiltRad);
+  // Top EPDM O-Ring (red!)
+  addRing(faces, R_OUT - 1, Y_CAV_TOP - 2, 2.8, 16, [0, ex * 30, 0], [220, 68, 68], tiltRad);
+
+  // 4. Bottom Plate + Desiccant Chamber (Silicagel Orange 28g) + ePTFE Valve
+  const bOff = [0, -ex * 48, 0];
+  addHalfCyl(faces, R_OUT + 1, Y_BOT - 6, Y_BOT, 18, bOff, fin.lid, 0.96, 'rgba(255,255,255,0.16)', tiltRad, true);
+  addBox(faces, 0, 7, Y_BOT - 6, Y_BOT, -(R_OUT + 1), R_OUT + 1, bOff, fin.lid, 0.96, 'rgba(255,255,255,0.16)', tiltRad);
+  // Bottom EPDM O-ring
+  addRing(faces, R_OUT - 1, Y_BOT + 1, 2.6, 16, [0, -ex * 28, 0], [220, 68, 68], tiltRad);
+  // Baffle divider plate
+  addHalfCyl(faces, R_IN - 1, Y_CAV_BOT - 3, Y_CAV_BOT, 14, [0, -ex * 16, 0], [50, 58, 72], 0.9, 'rgba(255,255,255,0.12)', tiltRad, true);
+  // Silicagel Orange pouch (28 g)
+  addBox(faces, -42, -10, Y_BOT + 3, Y_CAV_BOT - 5, -28, 28, [0, -ex * 30, 0], [249, 115, 22], 0.92, 'rgba(255,220,160,0.4)', tiltRad);
+  // ePTFE M12x1.5 pressure valve (cyan cap at bottom)
+  addBox(faces, -28, -12, Y_BOT - 14, Y_BOT - 6, -8, 8, [0, -ex * 64, 0], [56, 189, 248], 1, 'rgba(255,255,255,0.35)', tiltRad);
+
+  // 5. Interchangeable Pinhole Cassette + Stainless Shim 1.4310 (0.025 mm)
+  const cOff = [ex * 78, 0, 0];
+  addBox(faces, 6, 11, Y_PIN - 14, Y_PIN + 14, -15, 15, cOff, [44, 52, 66], 1, 'rgba(255,255,255,0.22)', tiltRad);
+  // Stainless steel shim foil disc/square
+  addBox(faces, 11, 12.2, Y_PIN - 8, Y_PIN + 8, -8, 8, [ex * 96, 0, 0], [205, 215, 226], 1, 'rgba(255,255,255,0.45)', tiltRad);
+
+  // 6. Sliding Metal Shutter (moves laterally when open!)
+  const shutZ = state.shutterAnim * 22;
+  addBox(faces, 12.6, 15.6, Y_PIN - 10, Y_PIN + 10, -10 + shutZ, 10 + shutZ, [ex * 112, 0, 0], [245, 158, 11], 0.95, 'rgba(0,0,0,0.4)', tiltRad);
+
+  // 7. Rain Visor / Tropfnase (25 mm above pinhole, 14 mm overhang!)
+  addBox(faces, 6, 22, Y_PIN + 23, Y_PIN + 26.5, -24, 24, [ex * 58, ex * 10, 0], fin.visor, 0.98, 'rgba(255,255,255,0.2)', tiltRad);
+
+  // 8. Mounting Bracket (0-25° tilt, flat rear plate)
+  addBox(faces, -R_OUT - 9, -R_OUT - 3, -46, 38, -26, 26, [-ex * 50, 0, 0], [82, 92, 108], 0.95, 'rgba(255,255,255,0.2)', tiltRad);
+
+  // 9. Photo Paper 13×18 cm (either curved coaxial OR flat planar insert!)
+  const pOff = [-ex * 24, 0, 0];
+  if (state.planar) {
+    addBox(faces, -40, -37.8, Y_CAV_BOT + 1, Y_CAV_TOP - 1, -89, 89, pOff, [238, 241, 246], 0.92, 'rgba(100,116,139,0.5)', tiltRad);
+  } else {
+    addHalfCyl(faces, R_IN - 2.2, Y_CAV_BOT + 1, Y_CAV_TOP - 1, 24, pOff, [238, 241, 246], 0.92, 'rgba(100,116,139,0.45)', tiltRad, false);
+  }
+
+  // 10. Subtle discrete project plaque on side
+  addBox(faces, -28, -2, -16, 12, R_OUT, R_OUT + 1.5, [0, 0, ex * 26], fin.plaque, 0.9, 'rgba(255,255,255,0.25)', tiltRad);
+
+  // Sort faces back-to-front (painter's algorithm)
+  faces.sort((a, b) => a.avgZ - b.avgZ);
+
+  for (const f of faces) {
+    const p2 = f.pts.map(pt => project(pt, W, H, scale));
+    ctx.beginPath();
+    ctx.moveTo(p2[0].x, p2[0].y);
+    for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].x, p2[i].y);
+    ctx.closePath();
+    ctx.fillStyle = shadeColor(f.rgb, f.rn, f.alpha);
+    ctx.fill();
+    if (f.stroke) {
+      ctx.strokeStyle = f.stroke;
+      ctx.lineWidth = f.strokeW;
+      ctx.stroke();
+    }
+  }
+
+  // Draw glowing pinhole marker
+  const pin3 = rotZ([12.4 + ex * 96, Y_PIN, 0], tiltRad);
+  const pin2 = project(pin3, W, H, scale);
+  ctx.beginPath(); ctx.arc(pin2.x, pin2.y, 4.2 * state.zoom, 0, Math.PI * 2);
+  ctx.fillStyle = state.shutter ? '#fde047' : '#334155';
+  ctx.fill();
+  ctx.strokeStyle = state.shutter ? '#f59e0b' : '#94a3b8';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Draw accumulated solar arc trails on the photo paper!
+  const pTrailOff = [-ex * 24, 0, 0];
+  for (const t of trails) {
+    const pt3 = rotZ([t.local[0] + pTrailOff[0], t.local[1] + pTrailOff[1], t.local[2] + pTrailOff[2]], tiltRad);
+    const pt2 = project(pt3, W, H, scale);
+    ctx.beginPath();
+    ctx.arc(pt2.x, pt2.y, 2.3 * state.zoom, 0, Math.PI * 2);
+    ctx.fillStyle = t.base;
+    ctx.fill();
+  }
+
+  // Draw live Sun sphere & inverted pinhole light ray!
+  if (sun && sun.sx !== undefined && sun.sx > 0.05) {
+    const pinOrigin = rotZ([0, Y_PIN, 0], tiltRad);
+    const sunWorld = [pinOrigin[0] + sun.sx * 165, pinOrigin[1] + sun.sy * 165, pinOrigin[2] + sun.sz * 165];
+    const s2 = project(sunWorld, W, H, scale);
+    const pIn = project(pinOrigin, W, H, scale);
+
+    // Incoming ray
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(s2.x, s2.y); ctx.lineTo(pIn.x, pIn.y);
+    ctx.strokeStyle = state.shutter ? season.color : 'rgba(148,163,184,0.3)';
+    ctx.lineWidth = state.shutter ? 2.1 : 1.2;
+    ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+
+    // Inside chamber inverted ray to paper!
+    if (state.shutter && sun.visible && sun.hitLocal) {
+      const h3 = rotZ([sun.hitLocal[0] + pTrailOff[0], sun.hitLocal[1] + pTrailOff[1], sun.hitLocal[2] + pTrailOff[2]], tiltRad);
+      const h2 = project(h3, W, H, scale);
+      ctx.beginPath(); ctx.moveTo(pIn.x, pIn.y); ctx.lineTo(h2.x, h2.y);
+      ctx.strokeStyle = season.glow; ctx.lineWidth = 2.4; ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(h2.x, h2.y, 5 * state.zoom, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = season.color; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Glowing Sun sphere
+    const rg = ctx.createRadialGradient(s2.x, s2.y, 2, s2.x, s2.y, 18 * state.zoom);
+    rg.addColorStop(0, '#fffbeb');
+    rg.addColorStop(0.35, season.color);
+    rg.addColorStop(1, 'rgba(245,158,11,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(s2.x, s2.y, 18 * state.zoom, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Labels in Exploded View
+  if (ex > 0.35) {
+    ctx.save();
+    ctx.font = '700 10.5px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(241,245,249,0.92)';
+    const lbls = lang === 'de' ? [
+      { p: [0, Y_TOP + 10 + ex*52, 0], t: 'Deckel + 2× Lichtfalle' },
+      { p: [15 + ex*112, Y_PIN, 26], t: 'Schiebeverschluss' },
+      { p: [11 + ex*96, Y_PIN + 16, -24], t: 'Shim 1.4310 (0,025 mm)' },
+      { p: [16 + ex*58, Y_PIN + 33 + ex*10, 0], t: 'Tropfnase' },
+      { p: [0, Y_BOT - 22 - ex*64, 0], t: 'ePTFE M12×1,5' },
+      { p: [-24, Y_CAV_BOT - 12 - ex*30, 32], t: 'Silicagel 28 g' },
+      { p: [-R_IN - ex*24, 20, -40], t: '13×18 cm PE/RC' }
+    ] : [
+      { p: [0, Y_TOP + 10 + ex*52, 0], t: 'Крышка + лабиринт' },
+      { p: [15 + ex*112, Y_PIN, 26], t: 'Сдвижной затвор' },
+      { p: [11 + ex*96, Y_PIN + 16, -24], t: 'Фольга 1.4310 (0,025 мм)' },
+      { p: [16 + ex*58, Y_PIN + 33 + ex*10, 0], t: 'Козырёк' },
+      { p: [0, Y_BOT - 22 - ex*64, 0], t: 'Клапан ePTFE' },
+      { p: [-24, Y_CAV_BOT - 12 - ex*30, 32], t: 'Силикагель 28 г' },
+      { p: [-R_IN - ex*24, 20, -40], t: 'Бумага 13×18 см' }
+    ];
+    for (const l of lbls) {
+      const p2 = project(rotZ(l.p, tiltRad), W, H, scale);
+      ctx.fillText(l.t, p2.x + 6, p2.y);
+    }
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+// URL parameter & parent-iframe language/embed sync
+(function initEmbedAndLang() {
+  const params = new URLSearchParams(window.location.search);
+  const pLang = params.get('lang');
+  if (pLang === 'ru' || pLang === 'de') setLang(pLang);
+  if (params.get('embed') === '1') {
+    const backLink = document.querySelector('a[href="praesentation-solargrafie.html"]');
+    if (backLink) backLink.style.display = 'none';
+  }
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== window.location.origin) return;
+    if (ev.data && ev.data.type === 'setLang' && (ev.data.lang === 'de' || ev.data.lang === 'ru')) {
+      setLang(ev.data.lang);
+    }
+  });
+})();
+</script>
+</body>
+</html>
