@@ -41,7 +41,8 @@
       phPaper: "z. B. Ilford Multigrade IV RC",
       lblOwner: "Fotograf / Name / @instagram",
       phOwner: "z. B. @meinname",
-      lblEmail: "E-Mail (optional, nur für Rückfragen)",
+      lblEmail: "E-Mail * (privat, für Info bei Freigabe/Ablehnung)",
+      errEmail: "Bitte eine gültige E-Mail-Adresse angeben (du wirst über die Freigabe oder Rückmeldung informiert).",
       phEmail: "nicht öffentlich sichtbar",
       lblMap: "Standort suchen oder auf der Karte anklicken *",
       phAddress: "Ort oder Adresse suchen (z. B. Luzern, Reussinsel)...",
@@ -93,7 +94,8 @@
       phPaper: "e.g. Ilford Multigrade IV RC",
       lblOwner: "Photographer / @instagram",
       phOwner: "e.g. @myhandle",
-      lblEmail: "Email (optional, private)",
+      lblEmail: "Email * (private, for approval/status update)",
+      errEmail: "Please enter a valid email address so we can notify you when your entry is live.",
       phEmail: "only visible to admins",
       lblMap: "Search location or click on the map *",
       phAddress: "Search city or address (e.g. Lucerne)...",
@@ -145,7 +147,8 @@
       phPaper: "ex. Ilford Multigrade IV RC",
       lblOwner: "Photographe / @instagram",
       phOwner: "ex. @moncompte",
-      lblEmail: "E-mail (optionnel, privé)",
+      lblEmail: "E-mail * (privé, pour notification de validation)",
+      errEmail: "Veuillez saisir une adresse e-mail valide pour recevoir la notification.",
       phEmail: "visible uniquement par les admins",
       lblMap: "Cherchez un lieu ou cliquez sur la carte *",
       phAddress: "Chercher une ville ou adresse...",
@@ -197,7 +200,8 @@
       phPaper: "es. Ilford Multigrade IV RC",
       lblOwner: "Fotografo / @instagram",
       phOwner: "es. @miohandle",
-      lblEmail: "Email (opzionale, privata)",
+      lblEmail: "Email * (privata, per avviso di approvazione)",
+      errEmail: "Inserisci un indirizzo email valido per ricevere l'esito della revisione.",
       phEmail: "visibile solo agli admin",
       lblMap: "Cerca un luogo o clicca sulla mappa *",
       phAddress: "Cerca città o indirizzo...",
@@ -249,7 +253,8 @@
       phPaper: "напр. Ilford Multigrade IV RC",
       lblOwner: "Фотограф / @instagram",
       phOwner: "напр. @myhandle",
-      lblEmail: "Email (необов'язково, приватно)",
+      lblEmail: "Email * (приватно, для сповіщення про публікацію)",
+      errEmail: "Вкажіть коректний email, щоб ми повідомили вас про результат перевірки.",
       phEmail: "бачать лише адміністратори",
       lblMap: "Знайдіть місце або натисніть на мапі *",
       phAddress: "Пошук міста або адреси...",
@@ -301,7 +306,8 @@
       phPaper: "напр. Ilford Multigrade IV RC",
       lblOwner: "Фотограф / @instagram",
       phOwner: "напр. @myhandle",
-      lblEmail: "Email (необязательно, приватно)",
+      lblEmail: "Email * (приватно, для уведомления о публикации)",
+      errEmail: "Укажите корректный email, чтобы мы сообщили вам о результате проверки.",
       phEmail: "виден только администраторам",
       lblMap: "Найдите место или нажмите на карте *",
       phAddress: "Поиск города или адреса...",
@@ -353,7 +359,8 @@
       phPaper: "p. ej. Ilford Multigrade IV RC",
       lblOwner: "Fotógrafo / @instagram",
       phOwner: "p. ej. @usuario",
-      lblEmail: "Correo (opcional, privado)",
+      lblEmail: "Correo * (privado, para avisarte al publicar)",
+      errEmail: "Introduce un correo electrónico válido para notificarte el resultado.",
       phEmail: "solo visible para admins",
       lblMap: "Busca un lugar o toca el mapa *",
       phAddress: "Buscar ciudad o dirección...",
@@ -811,9 +818,15 @@
     }
 
     const titel = document.getElementById("f-title").value.trim();
+    const email = document.getElementById("f-email").value.trim();
     const consent = document.getElementById("f-consent").checked;
     if (!titel || titel.length < 2 || !selectedLatLng || !consent) {
       setStatus(t("errRequired"), "err");
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus(t("errEmail"), "err");
+      document.getElementById("f-email").focus();
       return;
     }
 
@@ -843,7 +856,7 @@
       kamera: document.getElementById("f-camera").value.trim() || null,
       fotopapier: document.getElementById("f-paper").value.trim() || null,
       owner_name: document.getElementById("f-owner").value.trim() || null,
-      submitter_email: document.getElementById("f-email").value.trim() || null,
+      submitter_email: email,
       notiz: document.getElementById("f-note").value.trim() || null,
       bild_data: preparedDataUrl,
       consent_copyright: true,

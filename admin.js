@@ -1866,22 +1866,12 @@ function renderSubmissionsList(rows) {
     `;
 
     const actions = card.querySelector(".list-item-actions");
-    if (item.status === "pending") {
-      const btnApprove = document.createElement("button");
-      btnApprove.className = "btn btn-small";
-      btnApprove.type = "button";
-      btnApprove.textContent = "Übernehmen & Freigeben";
-      btnApprove.onclick = () => approveSubmission(item);
-
-      const btnReject = document.createElement("button");
-      btnReject.className = "btn btn-small btn-secondary";
-      btnReject.type = "button";
-      btnReject.textContent = "Ablehnen";
-      btnReject.onclick = () => rejectSubmission(item.id);
-
-      actions.appendChild(btnApprove);
-      actions.appendChild(btnReject);
-    }
+    const btnReview = document.createElement("button");
+    btnReview.className = item.status === "pending" ? "btn btn-small" : "btn btn-small btn-secondary";
+    btnReview.type = "button";
+    btnReview.textContent = item.status === "pending" ? "Prüfen / Öffnen" : "Details ansehen";
+    btnReview.onclick = () => openSubmissionReviewModal(item);
+    actions.appendChild(btnReview);
 
     const btnDel = document.createElement("button");
     btnDel.className = "btn btn-small btn-secondary";
@@ -1895,15 +1885,148 @@ function renderSubmissionsList(rows) {
   });
 }
 
-async function approveSubmission(item) {
-  if (!confirm(`"${item.titel}" auf der öffentlichen Karte freigeben?`)) return;
+// --- Prüf- & Freigabe-Modal (Details ansehen, bearbeiten, E-Mail-Entwurf) ---
+let activeSubmission = null;
+let lastMailText = "";
+
+function openSubmissionReviewModal(item) {
+  activeSubmission = item;
+  const modal = document.getElementById("submission-review-modal");
+  if (!modal) return;
+
+  document.getElementById("sr-modal-heading").textContent =
+    item.status === "pending"
+      ? `Einreichung prüfen: ${item.titel}`
+      : `Einreichung (${item.status}): ${item.titel}`;
+
+  const imgWrap = document.getElementById("sr-image-wrap");
+  const img = document.getElementById("sr-image");
+  if (item.bild_data && item.bild_data.startsWith("data:image/webp;base64,")) {
+    img.src = item.bild_data;
+    imgWrap.classList.remove("hidden");
+  } else {
+    img.src = "";
+    imgWrap.classList.add("hidden");
+  }
+
+  const createdStr = item.created_at
+    ? new Date(item.created_at).toLocaleString("de-CH")
+    : "–";
+  const fuzzStr = item.coords_fuzzed ? "Ja (~1 km gerundet)" : "Nein (exakt)";
+  document.getElementById("sr-meta-banner").textContent =
+    `Eingegangen: ${createdStr} · Standort gerundet: ${fuzzStr} · Urheberrecht bestätigt: ${item.consent_copyright ? "Ja" : "Nein"}`;
+
+  document.getElementById("sr-titel").value = item.titel || "";
+  document.getElementById("sr-email").value = item.submitter_email || "";
+  document.getElementById("sr-lat").value = item.lat ?? "";
+  document.getElementById("sr-lng").value = item.lng ?? "";
+  document.getElementById("sr-placed").value = item.placed || "";
+  document.getElementById("sr-opened").value = item.opened || "";
+  document.getElementById("sr-kamera").value = item.kamera || "";
+  document.getElementById("sr-papier").value = item.fotopapier || "";
+  document.getElementById("sr-owner").value = item.owner_name || "";
+  document.getElementById("sr-notiz").value = item.notiz || "";
+  document.getElementById("sr-review-note").value = item.review_note || "";
+
+  const isPending = item.status === "pending";
+  document.getElementById("sr-actions-row").classList.toggle("hidden", !isPending);
+  document.getElementById("sr-mail-box").classList.add("hidden");
+
+  modal.classList.remove("hidden");
+}
+
+function closeSubmissionReviewModal() {
+  const modal = document.getElementById("submission-review-modal");
+  if (modal) modal.classList.add("hidden");
+  activeSubmission = null;
+}
+
+function showSubmissionMailBox(toEmail, subject, bodyText) {
+  lastMailText = `An: ${toEmail}\nBetreff: ${subject}\n\n${bodyText}`;
+  document.getElementById("sr-mail-preview").value = lastMailText;
+  const mailLink = document.getElementById("sr-mailto-link");
+  if (toEmail) {
+    mailLink.href = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+    mailLink.classList.remove("hidden");
+  } else {
+    mailLink.classList.add("hidden");
+  }
+  document.getElementById("sr-mail-box").classList.remove("hidden");
+}
+
+(function bindSubmissionModalEvents() {
+  const modal = document.getElementById("submission-review-modal");
+  if (!modal) return;
+  document.getElementById("sr-close").addEventListener("click", closeSubmissionReviewModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target.id === "submission-review-modal") closeSubmissionReviewModal();
+  });
+  document.getElementById("sr-btn-approve").addEventListener("click", () => {
+    if (!activeSubmission) return;
+    approveSubmission(activeSubmission, true);
+  });
+  document.getElementById("sr-btn-reject").addEventListener("click", () => {
+    if (!activeSubmission) return;
+    rejectSubmission(activeSubmission);
+  });
+  document.getElementById("sr-btn-copy-mail").addEventListener("click", async () => {
+    if (!lastMailText) return;
+    try {
+      await navigator.clipboard.writeText(lastMailText);
+      showMessage("E-Mail-Text in die Zwischenablage kopiert.");
+    } catch {
+      document.getElementById("sr-mail-preview").select();
+      showMessage("Bitte Text manuell kopieren (Strg+C).");
+    }
+  });
+})();
+
+async function approveSubmission(item, fromModal = false) {
+  const titel = fromModal
+    ? document.getElementById("sr-titel").value.trim()
+    : item.titel;
+  const lat = fromModal
+    ? parseFloat(document.getElementById("sr-lat").value)
+    : Number(item.lat);
+  const lng = fromModal
+    ? parseFloat(document.getElementById("sr-lng").value)
+    : Number(item.lng);
+  const placed = fromModal
+    ? document.getElementById("sr-placed").value || null
+    : item.placed || null;
+  const opened = fromModal
+    ? document.getElementById("sr-opened").value || null
+    : item.opened || null;
+  const kamera = fromModal
+    ? document.getElementById("sr-kamera").value.trim() || null
+    : item.kamera || null;
+  const fotopapier = fromModal
+    ? document.getElementById("sr-papier").value.trim() || null
+    : item.fotopapier || null;
+  const ownerName = fromModal
+    ? document.getElementById("sr-owner").value.trim() || null
+    : item.owner_name || null;
+  const notiz = fromModal
+    ? document.getElementById("sr-notiz").value.trim() || null
+    : item.notiz || null;
+  const reviewNote = fromModal
+    ? document.getElementById("sr-review-note").value.trim() || null
+    : null;
+
+  if (!titel || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+    showMessage("Titel und gültige Koordinaten (Lat/Lng) erforderlich.", true);
+    return;
+  }
+
+  const btnApprove = document.getElementById("sr-btn-approve");
+  if (btnApprove) btnApprove.disabled = true;
+
   try {
     let bildHaupt = null;
     let bildThumb = null;
     const slug =
-      (item.titel || "submission")
-        .replace(/[^a-zA-Z0-9_-]/g, "_")
-        .slice(0, 40) || "submission";
+      (titel || "submission").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40) ||
+      "submission";
 
     if (item.bild_data && item.bild_data.startsWith("data:image/webp;base64,")) {
       const ts = Date.now();
@@ -1931,58 +2054,105 @@ async function approveSubmission(item) {
       }
     }
 
-    const ownerArr = item.owner_name ? JSON.stringify([item.owner_name]) : null;
-    const { error: insErr } = await supabaseClient.from("solargrafien").insert({
-      titel: item.titel,
-      lat: item.lat,
-      lng: item.lng,
-      placed: item.placed || null,
-      opened: item.opened || null,
-      kamera: item.kamera || null,
-      fotopapier: item.fotopapier || null,
-      owner: ownerArr,
-      status: item.notiz || null,
-      email: currentUserEmail || null,
-      bild_haupt: bildHaupt,
-      bild_thumbnail: bildThumb,
-      comment_status: "open",
-    });
+    const ownerArr = ownerName ? JSON.stringify([ownerName]) : null;
+    const { data: inserted, error: insErr } = await supabaseClient
+      .from("solargrafien")
+      .insert({
+        titel,
+        lat,
+        lng,
+        placed,
+        opened,
+        kamera,
+        fotopapier,
+        owner: ownerArr,
+        status: notiz,
+        email: currentUserEmail || null,
+        bild_haupt: bildHaupt,
+        bild_thumbnail: bildThumb,
+        comment_status: "open",
+      })
+      .select("id")
+      .single();
     if (insErr) throw insErr;
 
     await supabaseClient
       .from("einreichungen")
       .update({
         status: "approved",
+        review_note: reviewNote,
         reviewed_at: new Date().toISOString(),
         reviewed_by: currentUserEmail || null,
         bild_data: null,
       })
       .eq("id", item.id);
 
-    showMessage(`"${item.titel}" wurde freigegeben und ist jetzt auf der Karte!`);
+    const liveUrl = inserted?.id
+      ? `https://map.solargrafie.ch/?id=${encodeURIComponent(inserted.id)}`
+      : "https://map.solargrafie.ch";
+    const subject = `Deine Solargrafie „${titel}“ ist jetzt live!`;
+    const body =
+      `Hallo ${ownerName || ""}`.trim() +
+      `,\n\nvielen Dank für deine Einreichung! Wir haben „${titel}“ geprüft und auf der Solargrafie-Karte freigeschaltet.\n\n` +
+      `Direktlink zu deinem Eintrag:\n${liveUrl}\n` +
+      (reviewNote ? `\nHinweis von uns:\n${reviewNote}\n` : "") +
+      `\nHerzliche Grüsse\nEva & Simon · map.solargrafie.ch`;
+
+    showMessage(`„${titel}“ ist live! Benachrichtigung an Einreicher ist bereit.`);
+    if (fromModal) {
+      document.getElementById("sr-actions-row").classList.add("hidden");
+      showSubmissionMailBox(item.submitter_email || "", subject, body);
+    }
     loadSubmissions();
   } catch (err) {
     console.error("Freigabe fehlgeschlagen:", err);
     showMessage("Fehler bei Freigabe: " + err.message, true);
+  } finally {
+    if (btnApprove) btnApprove.disabled = false;
   }
 }
 
-async function rejectSubmission(id) {
-  if (!confirm("Diese Einreichung ablehnen?")) return;
+async function rejectSubmission(item) {
+  const noteEl = document.getElementById("sr-review-note");
+  const reviewNote = (noteEl ? noteEl.value : "").trim();
+  if (!reviewNote) {
+    showMessage("Bitte eine kurze Begründung für die Ablehnung eingeben.", true);
+    if (noteEl) noteEl.focus();
+    return;
+  }
+
+  const btnReject = document.getElementById("sr-btn-reject");
+  if (btnReject) btnReject.disabled = true;
+
   try {
     const { error } = await supabaseClient
       .from("einreichungen")
       .update({
         status: "rejected",
+        review_note: reviewNote,
         reviewed_at: new Date().toISOString(),
         reviewed_by: currentUserEmail || null,
       })
-      .eq("id", id);
+      .eq("id", item.id);
     if (error) throw error;
-    showMessage("Einreichung abgelehnt.");
+
+    const subject = `Rückmeldung zu deiner Solargrafie-Einreichung „${item.titel}“`;
+    const body =
+      `Hallo ${item.owner_name || ""}`.trim() +
+      `,\n\nvielen Dank für deine Einreichung „${item.titel}“ auf map.solargrafie.ch. ` +
+      `Aktuell können wir den Eintrag noch nicht veröffentlichen.\n\n` +
+      `Rückmeldung / Begründung:\n${reviewNote}\n\n` +
+      `Du kannst den Eintrag jederzeit anpassen und erneut einreichen:\nhttps://map.solargrafie.ch/einreichen.html\n\n` +
+      `Herzliche Grüsse\nEva & Simon · map.solargrafie.ch`;
+
+    showMessage("Einreichung abgelehnt. Begründung gespeichert & E-Mail bereit.");
+    document.getElementById("sr-actions-row").classList.add("hidden");
+    showSubmissionMailBox(item.submitter_email || "", subject, body);
     loadSubmissions();
   } catch (err) {
     showMessage("Fehler: " + err.message, true);
+  } finally {
+    if (btnReject) btnReject.disabled = false;
   }
 }
 
