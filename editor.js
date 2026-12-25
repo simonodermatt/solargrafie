@@ -71,6 +71,7 @@
       lblSize: "Max. Breite",
       sizeOriginal: "Original (bis 2400px)",
       btnDownload: "Fertiges Bild speichern",
+      btnHandoffSubmit: "Auf der Karte einreichen",
       btnDonateHeader: "Kaffee spendieren",
       donateTitle: "Gefällt dir der kostenlose Umwandler?",
       donateSub: "Dieses Tool ist gratis, werbefrei und ohne Tracking. Wenn es dir geholfen hat, freuen wir uns über einen kleinen Beitrag für Betrieb & neue Kameras.",
@@ -145,6 +146,7 @@
       lblSize: "Max width",
       sizeOriginal: "Original (up to 2400px)",
       btnDownload: "Download image",
+      btnHandoffSubmit: "Submit to map",
       btnDonateHeader: "Buy a coffee",
       donateTitle: "Enjoying this free converter?",
       donateSub: "This tool is free, ad-free, and tracking-free. If it helped you, a small tip helps keep the map and school projects going.",
@@ -219,6 +221,7 @@
       lblSize: "Largeur max.",
       sizeOriginal: "Original (max. 2400px)",
       btnDownload: "Télécharger l'image",
+      btnHandoffSubmit: "Proposer sur la carte",
       btnDonateHeader: "Offrir un café",
       donateTitle: "Cet outil gratuit vous est utile ?",
       donateSub: "Gratuit, sans pub ni suivi. Un petit soutien aide à faire vivre la carte et les projets scolaires.",
@@ -293,6 +296,7 @@
       lblSize: "Larghezza max.",
       sizeOriginal: "Originale (fino a 2400px)",
       btnDownload: "Scarica immagine",
+      btnHandoffSubmit: "Invia sulla mappa",
       btnDonateHeader: "Offri un caffè",
       donateTitle: "Ti piace il convertitore gratuito?",
       donateSub: "Gratuito, senza pubblicità né tracciamento. Un piccolo contributo aiuta a sostenere la mappa e le scuole.",
@@ -367,6 +371,7 @@
       lblSize: "Макс. ширина",
       sizeOriginal: "Оригінал (до 2400px)",
       btnDownload: "Зберегти фото",
+      btnHandoffSubmit: "Надіслати на мапу",
       btnDonateHeader: "Пригостити кавою",
       donateTitle: "Подобається безкоштовний конвертер?",
       donateSub: "Інструмент безкоштовний, без реклами й стеження. Невелика підтримка допомагає розвивати мапу та шкільні проєкти.",
@@ -441,6 +446,7 @@
       lblSize: "Макс. ширина",
       sizeOriginal: "Оригинал (до 2400px)",
       btnDownload: "Сохранить фото",
+      btnHandoffSubmit: "Отправить на карту",
       btnDonateHeader: "Угостить кофе",
       donateTitle: "Нравится бесплатный конвертер?",
       donateSub: "Инструмент бесплатный, без рекламы и слежки. Небольшая поддержка помогает развивать карту и школьные проекты.",
@@ -515,6 +521,7 @@
       lblSize: "Ancho máx.",
       sizeOriginal: "Original (hasta 2400px)",
       btnDownload: "Descargar imagen",
+      btnHandoffSubmit: "Enviar al mapa",
       btnDonateHeader: "Invitar a un café",
       donateTitle: "¿Te gusta este conversor gratuito?",
       donateSub: "Gratis, sin anuncios ni rastreo. Un pequeño apoyo ayuda a mantener el mapa y los proyectos escolares.",
@@ -693,6 +700,7 @@
       "lbl-size": "lblSize",
       "opt-size-orig": "sizeOriginal",
       "btn-download-label": "btnDownload",
+      "btn-handoff-label": "btnHandoffSubmit",
       "btn-donate-top-label": "btnDonateHeader",
       "donate-modal-title": "donateModalTitle",
       "donate-sub": "donateSub",
@@ -824,6 +832,7 @@
       document.getElementById("editor-dropzone").classList.add("hidden");
       document.getElementById("editor-stage").classList.remove("hidden");
       document.getElementById("btn-download").disabled = false;
+      document.getElementById("btn-handoff-submit").disabled = false;
       document.getElementById("file-info").textContent = `${file.name} · ${originalDims.w}×${originalDims.h}px`;
 
       syncControlsFromParams();
@@ -1545,8 +1554,26 @@
     });
     window.addEventListener("resize", () => requestAnimationFrame(updateCompareOverlay));
 
-    // Download
+    // Download & handoff to moderated submission form
     document.getElementById("btn-download").addEventListener("click", downloadResult);
+    document.getElementById("btn-handoff-submit").addEventListener("click", () => {
+      if (!sourceCanvas) return;
+      const working = scaleToCanvas(sourceCanvas, 1200);
+      const outCanvas = document.createElement("canvas");
+      renderTransformed(working, outCanvas, true, false);
+      let quality = 0.78;
+      let dataUrl = outCanvas.toDataURL("image/webp", quality);
+      if (dataUrl.length > 690000) {
+        const smaller = scaleToCanvas(outCanvas, 900);
+        dataUrl = smaller.toDataURL("image/webp", 0.65);
+      }
+      try {
+        sessionStorage.setItem("solargrafie_editor_handoff", dataUrl);
+      } catch (err) {
+        console.warn("Handoff storage failed:", err);
+      }
+      window.location.href = "einreichen.html";
+    });
 
     // Donate button opens modal directly
     const donateModalAction = document.getElementById("donate-modal-action");

@@ -18,6 +18,11 @@ const adminLangSelect = document.getElementById("admin-lang-select");
 // Countries tab elements
 const tabCountries = document.getElementById("panel-countries");
 const tabBtnCountries = document.getElementById("tab-btn-countries");
+const tabSubmissions = document.getElementById("tab-submissions");
+const tabBtnSubmissions = document.getElementById("tab-btn-submissions");
+const submissionsList = document.getElementById("submissions-list");
+const submissionsBadge = document.getElementById("submissions-badge");
+const btnRefreshSubmissions = document.getElementById("btn-refresh-submissions");
 const countriesList = document.getElementById("countries-list");
 const countryFormContainer = document.getElementById("country-form-container");
 const countryForm = document.getElementById("country-form");
@@ -1703,6 +1708,7 @@ function switchTab(tabId) {
   tabTranslations.classList.add("hidden");
   tabUsers.classList.add("hidden");
   if (tabCountries) tabCountries.classList.add("hidden");
+  if (tabSubmissions) tabSubmissions.classList.add("hidden");
 
   // Reset Buttons
   tabBtnSolargrafien.classList.replace("btn", "btn-secondary");
@@ -1710,6 +1716,7 @@ function switchTab(tabId) {
   tabBtnTranslations.classList.replace("btn", "btn-secondary");
   tabBtnUsers.classList.replace("btn", "btn-secondary");
   if (tabBtnCountries) tabBtnCountries.classList.replace("btn", "btn-secondary");
+  if (tabBtnSubmissions) tabBtnSubmissions.classList.replace("btn", "btn-secondary");
 
   if (tabId === "solargrafien") {
     tabSolargrafien.classList.remove("hidden");
@@ -1731,6 +1738,10 @@ function switchTab(tabId) {
     if (tabCountries) tabCountries.classList.remove("hidden");
     if (tabBtnCountries) tabBtnCountries.classList.replace("btn-secondary", "btn");
     loadCountries();
+  } else if (tabId === "submissions") {
+    if (tabSubmissions) tabSubmissions.classList.remove("hidden");
+    if (tabBtnSubmissions) tabBtnSubmissions.classList.replace("btn-secondary", "btn");
+    loadSubmissions();
   }
 }
 
@@ -1742,6 +1753,242 @@ tabBtnTranslations.addEventListener("click", () => switchTab("translations"));
 tabBtnUsers.addEventListener("click", () => switchTab("users"));
 if (tabBtnCountries) {
   tabBtnCountries.addEventListener("click", () => switchTab("countries"));
+}
+if (tabBtnSubmissions) {
+  tabBtnSubmissions.addEventListener("click", () => switchTab("submissions"));
+}
+if (btnRefreshSubmissions) {
+  btnRefreshSubmissions.addEventListener("click", () => loadSubmissions());
+}
+
+// ----------------------------------------------------
+// EINREICHUNGEN (MODERATIONS-WARTESCHLANGE)
+// ----------------------------------------------------
+async function dataUrlToBlob(dataUrl) {
+  const res = await fetch(dataUrl);
+  return await res.blob();
+}
+
+async function createThumbFromDataUrl(dataUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 200;
+      const c = document.createElement("canvas");
+      const scale = Math.min(size / img.width, size / img.height, 1);
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((blob) => resolve(blob), "image/webp", 0.8);
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+async function loadSubmissions() {
+  if (!submissionsList) return;
+  submissionsList.innerHTML = "<p>Lade Einreichungen...</p>";
+  try {
+    const { data, error } = await supabaseClient
+      .from("einreichungen")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const pendingCount = rows.filter((r) => r.status === "pending").length;
+    if (submissionsBadge) {
+      submissionsBadge.textContent = String(pendingCount);
+      submissionsBadge.style.display = pendingCount > 0 ? "inline-block" : "none";
+    }
+    renderSubmissionsList(rows);
+  } catch (err) {
+    console.error("Fehler beim Laden der Einreichungen:", err);
+    submissionsList.innerHTML = `<p style="color:#f87171;">Hinweis: Tabelle <code>einreichungen</code> noch nicht angelegt oder Fehler: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+function renderSubmissionsList(rows) {
+  if (!submissionsList) return;
+  submissionsList.innerHTML = "";
+  if (rows.length === 0) {
+    submissionsList.innerHTML = "<p>Keine Einreichungen vorhanden.</p>";
+    return;
+  }
+
+  rows.forEach((item) => {
+    const card = document.createElement("div");
+    card.className = "list-item";
+    card.style.cssText = "align-items:flex-start; gap:14px; flex-wrap:wrap;";
+
+    const thumbHtml =
+      item.bild_data && item.bild_data.startsWith("data:image/webp;base64,")
+        ? `<img src="${escapeHtml(item.bild_data)}" alt="Vorschau" class="list-item-thumb" style="width:92px;height:68px;object-fit:cover;border-radius:8px;" />`
+        : `<div class="list-item-thumb" style="width:92px;height:68px;display:flex;align-items:center;justify-content:center;background:#0f172a;border-radius:8px;color:#64748b;font-size:0.7rem;">Kein Bild</div>`;
+
+    const statusBadge =
+      item.status === "pending"
+        ? `<span class="badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.4);">Offen</span>`
+        : item.status === "approved"
+          ? `<span class="badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">Freigegeben</span>`
+          : `<span class="badge" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);">Abgelehnt</span>`;
+
+    const fuzzInfo = item.coords_fuzzed ? " · ~1 km gerundet" : "";
+    const meta = [
+      `${Number(item.lat).toFixed(item.coords_fuzzed ? 2 : 5)}, ${Number(item.lng).toFixed(item.coords_fuzzed ? 2 : 5)}${fuzzInfo}`,
+      item.placed ? `Placed: ${item.placed}` : null,
+      item.opened ? `Opened: ${item.opened}` : null,
+      item.kamera || null,
+      item.fotopapier || null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    card.innerHTML = `
+      ${thumbHtml}
+      <div class="list-item-content" style="flex:1;min-width:220px;">
+        <div class="list-item-title">${escapeHtml(item.titel)} ${statusBadge}</div>
+        <div class="list-item-sub" style="margin-top:4px;">${escapeHtml(meta)}</div>
+        <div class="list-item-sub" style="margin-top:4px;">Autor: ${escapeHtml(item.owner_name || "–")} · E-Mail (privat): ${escapeHtml(item.submitter_email || "–")}</div>
+        ${item.notiz ? `<div style="margin-top:6px;font-size:0.82rem;color:#cbd5e1;font-style:italic;">„${escapeHtml(item.notiz)}“</div>` : ""}
+      </div>
+      <div class="list-item-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    `;
+
+    const actions = card.querySelector(".list-item-actions");
+    if (item.status === "pending") {
+      const btnApprove = document.createElement("button");
+      btnApprove.className = "btn btn-small";
+      btnApprove.type = "button";
+      btnApprove.textContent = "Übernehmen & Freigeben";
+      btnApprove.onclick = () => approveSubmission(item);
+
+      const btnReject = document.createElement("button");
+      btnReject.className = "btn btn-small btn-secondary";
+      btnReject.type = "button";
+      btnReject.textContent = "Ablehnen";
+      btnReject.onclick = () => rejectSubmission(item.id);
+
+      actions.appendChild(btnApprove);
+      actions.appendChild(btnReject);
+    }
+
+    const btnDel = document.createElement("button");
+    btnDel.className = "btn btn-small btn-secondary";
+    btnDel.type = "button";
+    btnDel.style.color = "#f87171";
+    btnDel.textContent = "Löschen";
+    btnDel.onclick = () => deleteSubmission(item.id);
+    actions.appendChild(btnDel);
+
+    submissionsList.appendChild(card);
+  });
+}
+
+async function approveSubmission(item) {
+  if (!confirm(`"${item.titel}" auf der öffentlichen Karte freigeben?`)) return;
+  try {
+    let bildHaupt = null;
+    let bildThumb = null;
+    const slug =
+      (item.titel || "submission")
+        .replace(/[^a-zA-Z0-9_-]/g, "_")
+        .slice(0, 40) || "submission";
+
+    if (item.bild_data && item.bild_data.startsWith("data:image/webp;base64,")) {
+      const ts = Date.now();
+      const blob = await dataUrlToBlob(item.bild_data);
+      const hauptPath = `haupt/${ts}_${slug}.webp`;
+      const { error: upErr } = await supabaseClient.storage
+        .from("solargrafien-bilder")
+        .upload(hauptPath, blob, { contentType: "image/webp" });
+      if (upErr) throw upErr;
+      bildHaupt = supabaseClient.storage
+        .from("solargrafien-bilder")
+        .getPublicUrl(hauptPath).data.publicUrl;
+
+      const thumbBlob = await createThumbFromDataUrl(item.bild_data);
+      if (thumbBlob) {
+        const thumbPath = `thumbnails/${ts}_${slug}.webp`;
+        const { error: thErr } = await supabaseClient.storage
+          .from("solargrafien-bilder")
+          .upload(thumbPath, thumbBlob, { contentType: "image/webp" });
+        if (!thErr) {
+          bildThumb = supabaseClient.storage
+            .from("solargrafien-bilder")
+            .getPublicUrl(thumbPath).data.publicUrl;
+        }
+      }
+    }
+
+    const ownerArr = item.owner_name ? JSON.stringify([item.owner_name]) : null;
+    const { error: insErr } = await supabaseClient.from("solargrafien").insert({
+      titel: item.titel,
+      lat: item.lat,
+      lng: item.lng,
+      placed: item.placed || null,
+      opened: item.opened || null,
+      kamera: item.kamera || null,
+      fotopapier: item.fotopapier || null,
+      owner: ownerArr,
+      status: item.notiz || null,
+      email: currentUserEmail || null,
+      bild_haupt: bildHaupt,
+      bild_thumbnail: bildThumb,
+      comment_status: "open",
+    });
+    if (insErr) throw insErr;
+
+    await supabaseClient
+      .from("einreichungen")
+      .update({
+        status: "approved",
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: currentUserEmail || null,
+        bild_data: null,
+      })
+      .eq("id", item.id);
+
+    showMessage(`"${item.titel}" wurde freigegeben und ist jetzt auf der Karte!`);
+    loadSubmissions();
+  } catch (err) {
+    console.error("Freigabe fehlgeschlagen:", err);
+    showMessage("Fehler bei Freigabe: " + err.message, true);
+  }
+}
+
+async function rejectSubmission(id) {
+  if (!confirm("Diese Einreichung ablehnen?")) return;
+  try {
+    const { error } = await supabaseClient
+      .from("einreichungen")
+      .update({
+        status: "rejected",
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: currentUserEmail || null,
+      })
+      .eq("id", id);
+    if (error) throw error;
+    showMessage("Einreichung abgelehnt.");
+    loadSubmissions();
+  } catch (err) {
+    showMessage("Fehler: " + err.message, true);
+  }
+}
+
+async function deleteSubmission(id) {
+  if (!confirm("Diese Einreichung endgültig löschen?")) return;
+  try {
+    const { error } = await supabaseClient
+      .from("einreichungen")
+      .delete()
+      .eq("id", id);
+    if (error) throw error;
+    showMessage("Einreichung gelöscht.");
+    loadSubmissions();
+  } catch (err) {
+    showMessage("Fehler: " + err.message, true);
+  }
 }
 
 // ----------------------------------------------------

@@ -1496,15 +1496,11 @@
           .getElementById("project-modal-lightbox")
           .classList.add("active");
 
-        // Setup toast logic
+        // Setup direct link to moderated submission form
         const suggestBtn = document.getElementById("suggestBtn");
-        const toast = document.getElementById("toastMessage");
-        if (suggestBtn && toast) {
+        if (suggestBtn) {
           suggestBtn.onclick = function () {
-            toast.classList.add("active");
-            setTimeout(() => {
-              toast.classList.remove("active");
-            }, 2800);
+            window.location.href = "einreichen.html";
           };
         }
       };

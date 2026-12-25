@@ -583,6 +583,14 @@
             >
               <span data-i18n="admin_tab_countries">Länder</span>
             </button>
+            <button
+              class="btn btn-secondary"
+              id="tab-btn-submissions"
+              type="button"
+            >
+              <span>Einreichungen</span>
+              <span id="submissions-badge" style="display:none; margin-left:6px; padding:1px 6px; border-radius:999px; background:#f59e0b; color:#0b0f17; font-size:0.7rem; font-weight:700;">0</span>
+            </button>
           </div>
           <div style="flex: 1"></div>
           <div style="padding-top: 20px">
@@ -1732,6 +1740,17 @@
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+            <div class="hidden" id="tab-submissions">
+              <div class="admin-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                  <h2 style="margin:0;">Einreichungen prüfen</h2>
+                  <button class="btn btn-secondary btn-small" id="btn-refresh-submissions" type="button">Aktualisieren</button>
+                </div>
+                <div id="submissions-list" class="solargrafien-list">
+                  <p>Lade Einreichungen...</p>
+                </div>
               </div>
             </div>
             <div class="hidden" id="tab-guide">

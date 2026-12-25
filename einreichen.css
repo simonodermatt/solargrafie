@@ -1,0 +1,329 @@
+/* =====================================================================
+   Solargrafie Einreichen-Formular — ergänzt style.css
+   ===================================================================== */
+
+html:has(body.submit-page) {
+  overflow-y: auto;
+  overflow-x: clip;
+}
+
+body.submit-page {
+  overflow-x: clip;
+  overflow-y: visible;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(14, 165, 233, 0.14), transparent 48%),
+    radial-gradient(ellipse at 82% 8%, rgba(245, 158, 11, 0.1), transparent 45%),
+    var(--color-bg);
+  color: var(--color-text-main);
+  font-family: var(--font-body);
+}
+
+body.submit-page header.submit-header {
+  position: sticky;
+  top: 12px;
+  left: auto;
+  right: auto;
+  margin: 12px 20px 0;
+  z-index: var(--z-header);
+}
+
+.submit-header-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.submit-nav-link {
+  text-decoration: none;
+}
+
+.submit-main {
+  width: 100%;
+  flex: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.submit-hero {
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 22px 24px;
+  backdrop-filter: blur(14px);
+}
+
+.submit-hero h2 {
+  font-family: var(--font-head);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  color: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.submit-hero p {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.submit-card {
+  background: rgba(15, 23, 42, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 24px;
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.submit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.submit-full {
+  grid-column: 1 / -1;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  letter-spacing: 0.02em;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 15, 23, 0.82);
+  color: var(--color-text-main);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+
+.form-textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.form-hint {
+  font-size: 0.76rem;
+  color: rgba(190, 200, 210, 0.72);
+  line-height: 1.4;
+}
+
+/* Mini-Map Picker */
+.picker-map {
+  width: 100%;
+  height: 300px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  background: #070a10;
+  z-index: 1;
+}
+
+.coords-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--color-text-main);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* Image Preview Box */
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(56, 189, 248, 0.35);
+  background: rgba(7, 10, 16, 0.65);
+}
+
+.upload-preview {
+  max-width: 100%;
+  max-height: 280px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #05080f;
+}
+
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-main);
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.submit-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.submit-btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(14, 165, 233, 0.28);
+}
+
+.submit-btn-primary:hover {
+  background: #0284c7;
+}
+
+.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.submit-status {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.submit-status.ok {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.submit-status.err {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+/* Honeypot (versteckt vor Menschen, sichtbar für einfache Bots) */
+.hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Footer — identisch zur Karte */
+.bottom-bar.submit-bottom-bar {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  margin-top: auto;
+  z-index: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  body.submit-page header.submit-header {
+    margin: 8px 10px 0;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  body.submit-page .header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  body.submit-page .submit-header-link {
+    gap: 8px;
+    min-width: 0;
+  }
+  body.submit-page .header-logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  body.submit-page .header-title-container {
+    display: block;
+    min-width: 0;
+  }
+  body.submit-page .header-title-container h1 {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.submit-page .header-subtitle {
+    display: none;
+  }
+  body.submit-page .header-controls {
+    flex-shrink: 0;
+  }
+  .submit-main {
+    padding: 16px 12px 40px;
+  }
+  .submit-card,
+  .submit-hero {
+    padding: 16px;
+  }
+  .submit-grid {
+    grid-template-columns: 1fr;
+  }
+  .picker-map {
+    height: 240px;
+  }
+}
