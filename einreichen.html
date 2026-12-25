@@ -2,7 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://hoiyyovdabzpjaqdlheu.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://hoiyyovdabzpjaqdlheu.supabase.co https://nominatim.openstreetmap.org; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0f17" />
     <link rel="manifest" href="manifest.json" />
@@ -132,6 +132,17 @@
 
           <div class="form-field submit-full">
             <label id="lbl-map">Standort auf der Karte anklicken *</label>
+            <div class="addr-search-row">
+              <input
+                id="f-address"
+                type="search"
+                class="form-input"
+                placeholder="Ort oder Adresse suchen (z. B. Luzern, Reussinsel)..."
+                autocomplete="off"
+              />
+              <button type="button" id="btn-search-address" class="submit-btn">Suchen</button>
+            </div>
+            <div id="address-results" class="address-results hidden"></div>
             <div id="picker-map" class="picker-map"></div>
             <div class="coords-row">
               <span id="coords-display">Noch kein Standort gewählt — bitte auf die Karte tippen.</span>

@@ -42,7 +42,11 @@
       phOwner: "z. B. @meinname",
       lblEmail: "E-Mail (optional, nur für Rückfragen)",
       phEmail: "nicht öffentlich sichtbar",
-      lblMap: "Standort auf der Karte anklicken *",
+      lblMap: "Standort suchen oder auf der Karte anklicken *",
+      phAddress: "Ort oder Adresse suchen (z. B. Luzern, Reussinsel)...",
+      btnSearch: "Suchen",
+      addrSearching: "Suche läuft...",
+      addrNone: "Kein Ort gefunden – versuche einen allgemeineren Namen.",
       lblFuzz: "Standort grob runden (~1 km, empfohlen als Schutz vor Kameradiebstahl bei laufenden Kameras)",
       coordsNone: "Noch kein Standort gewählt — bitte auf die Karte tippen.",
       coordsSelected: "Gewählt: {lat}, {lng}",
@@ -86,7 +90,11 @@
       phOwner: "e.g. @myhandle",
       lblEmail: "Email (optional, private)",
       phEmail: "only visible to admins",
-      lblMap: "Click location on the map *",
+      lblMap: "Search location or click on the map *",
+      phAddress: "Search city or address (e.g. Lucerne)...",
+      btnSearch: "Search",
+      addrSearching: "Searching...",
+      addrNone: "No matching place found.",
       lblFuzz: "Round location (~1 km, recommended to protect active cameras from theft)",
       coordsNone: "No location selected yet — click/tap the map.",
       coordsSelected: "Selected: {lat}, {lng}",
@@ -130,7 +138,11 @@
       phOwner: "ex. @moncompte",
       lblEmail: "E-mail (optionnel, privé)",
       phEmail: "visible uniquement par les admins",
-      lblMap: "Cliquez sur la carte *",
+      lblMap: "Cherchez un lieu ou cliquez sur la carte *",
+      phAddress: "Chercher une ville ou adresse...",
+      btnSearch: "Chercher",
+      addrSearching: "Recherche...",
+      addrNone: "Aucun lieu trouvé.",
       lblFuzz: "Arrondir la position (~1 km, recommandé pour protéger les appareils actifs)",
       coordsNone: "Aucune position choisie — touchez la carte.",
       coordsSelected: "Choisi : {lat}, {lng}",
@@ -174,7 +186,11 @@
       phOwner: "es. @miohandle",
       lblEmail: "Email (opzionale, privata)",
       phEmail: "visibile solo agli admin",
-      lblMap: "Clicca la posizione sulla mappa *",
+      lblMap: "Cerca un luogo o clicca sulla mappa *",
+      phAddress: "Cerca città o indirizzo...",
+      btnSearch: "Cerca",
+      addrSearching: "Ricerca...",
+      addrNone: "Nessun luogo trovato.",
       lblFuzz: "Arrotonda posizione (~1 km, consigliato per proteggere le camere attive)",
       coordsNone: "Nessuna posizione scelta.",
       coordsSelected: "Scelta: {lat}, {lng}",
@@ -218,7 +234,11 @@
       phOwner: "напр. @myhandle",
       lblEmail: "Email (необов'язково, приватно)",
       phEmail: "бачать лише адміністратори",
-      lblMap: "Оберіть місце на мапі *",
+      lblMap: "Знайдіть місце або натисніть на мапі *",
+      phAddress: "Пошук міста або адреси...",
+      btnSearch: "Пошук",
+      addrSearching: "Пошук...",
+      addrNone: "Місце не знайдено.",
       lblFuzz: "Округлити координати (~1 км, рекомендовано для захисту активних камер)",
       coordsNone: "Місце ще не вибрано — натисніть на мапу.",
       coordsSelected: "Вибрано: {lat}, {lng}",
@@ -262,7 +282,11 @@
       phOwner: "напр. @myhandle",
       lblEmail: "Email (необязательно, приватно)",
       phEmail: "виден только администраторам",
-      lblMap: "Выберите точку на карте *",
+      lblMap: "Найдите место или нажмите на карте *",
+      phAddress: "Поиск города или адреса...",
+      btnSearch: "Найти",
+      addrSearching: "Поиск...",
+      addrNone: "Место не найдено.",
       lblFuzz: "Округлить координаты (~1 км, рекомендуется для защиты активных камер)",
       coordsNone: "Точка ещё не выбрана — нажмите на карту.",
       coordsSelected: "Выбрано: {lat}, {lng}",
@@ -306,7 +330,11 @@
       phOwner: "p. ej. @usuario",
       lblEmail: "Correo (opcional, privado)",
       phEmail: "solo visible para admins",
-      lblMap: "Elige ubicación en el mapa *",
+      lblMap: "Busca un lugar o toca el mapa *",
+      phAddress: "Buscar ciudad o dirección...",
+      btnSearch: "Buscar",
+      addrSearching: "Buscando...",
+      addrNone: "No se encontró ningún lugar.",
       lblFuzz: "Redondear coordenadas (~1 km, recomendado para proteger cámaras activas)",
       coordsNone: "Sin ubicación — toca el mapa.",
       coordsSelected: "Elegida: {lat}, {lng}",
@@ -371,6 +399,7 @@
       "lbl-owner": "lblOwner",
       "lbl-email": "lblEmail",
       "lbl-map": "lblMap",
+      "btn-search-address": "btnSearch",
       "lbl-fuzz": "lblFuzz",
       "lbl-image": "lblImage",
       "btn-pick-img": "btnPickImg",
@@ -393,6 +422,7 @@
       "f-paper": "phPaper",
       "f-owner": "phOwner",
       "f-email": "phEmail",
+      "f-address": "phAddress",
       "f-note": "phNote",
     };
     for (const [id, key] of Object.entries(ph)) {
@@ -429,14 +459,74 @@
     }).addTo(map);
 
     map.on("click", (e) => {
-      selectedLatLng = { lat: e.latlng.lat, lng: e.latlng.lng };
-      if (!marker) {
-        marker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
-      } else {
-        marker.setLatLng([e.latlng.lat, e.latlng.lng]);
-      }
-      updateCoordsDisplay();
+      setSelectedLocation(e.latlng.lat, e.latlng.lng);
     });
+  }
+
+  function setSelectedLocation(lat, lng, zoom) {
+    selectedLatLng = { lat: Number(lat), lng: Number(lng) };
+    if (!marker) {
+      marker = L.marker([selectedLatLng.lat, selectedLatLng.lng]).addTo(map);
+    } else {
+      marker.setLatLng([selectedLatLng.lat, selectedLatLng.lng]);
+    }
+    if (zoom && map) {
+      map.setView([selectedLatLng.lat, selectedLatLng.lng], zoom);
+    }
+    updateCoordsDisplay();
+  }
+
+  async function searchAddress() {
+    const input = document.getElementById("f-address");
+    const box = document.getElementById("address-results");
+    const query = (input.value || "").trim();
+    if (!query || !box) return;
+
+    box.classList.remove("hidden");
+    box.innerHTML = "";
+    const loading = document.createElement("div");
+    loading.className = "address-result-item";
+    loading.textContent = t("addrSearching");
+    box.appendChild(loading);
+
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=${encodeURIComponent(currentLang)}&q=${encodeURIComponent(query)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const results = await res.json();
+      box.innerHTML = "";
+
+      if (!Array.isArray(results) || results.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "address-result-item";
+        empty.textContent = t("addrNone");
+        box.appendChild(empty);
+        return;
+      }
+
+      results.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "address-result-item";
+        btn.textContent = item.display_name;
+        btn.addEventListener("click", () => {
+          setSelectedLocation(parseFloat(item.lat), parseFloat(item.lon), 13);
+          const titleEl = document.getElementById("f-title");
+          if (titleEl && !titleEl.value.trim()) {
+            titleEl.value = String(item.display_name).split(",")[0].slice(0, 120);
+          }
+          box.classList.add("hidden");
+        });
+        box.appendChild(btn);
+      });
+    } catch (err) {
+      console.error("Adresssuche fehlgeschlagen:", err);
+      box.innerHTML = "";
+      const errEl = document.createElement("div");
+      errEl.className = "address-result-item";
+      errEl.textContent = t("addrNone");
+      box.appendChild(errEl);
+    }
   }
 
   async function compressToWebPDataUrl(file) {
@@ -626,6 +716,13 @@
     });
 
     document.getElementById("f-fuzz").addEventListener("change", updateCoordsDisplay);
+    document.getElementById("btn-search-address").addEventListener("click", searchAddress);
+    document.getElementById("f-address").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchAddress();
+      }
+    });
 
     const fileInput = document.getElementById("f-image");
     document.getElementById("btn-pick-img").addEventListener("click", () => fileInput.click());

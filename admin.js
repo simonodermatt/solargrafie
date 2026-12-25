@@ -1764,9 +1764,19 @@ if (btnRefreshSubmissions) {
 // ----------------------------------------------------
 // EINREICHUNGEN (MODERATIONS-WARTESCHLANGE)
 // ----------------------------------------------------
-async function dataUrlToBlob(dataUrl) {
-  const res = await fetch(dataUrl);
-  return await res.blob();
+// Reine JS-Konvertierung (kein fetch(data:...) -> funktioniert mit strenger CSP!)
+function dataUrlToBlob(dataUrl) {
+  const comma = dataUrl.indexOf(",");
+  if (comma === -1) throw new Error("Ungültige Bilddaten.");
+  const header = dataUrl.slice(0, comma);
+  const mimeMatch = header.match(/data:([^;]+)/);
+  const mime = mimeMatch ? mimeMatch[1] : "image/webp";
+  const binary = atob(dataUrl.slice(comma + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
 }
 
 async function createThumbFromDataUrl(dataUrl) {
@@ -1897,7 +1907,7 @@ async function approveSubmission(item) {
 
     if (item.bild_data && item.bild_data.startsWith("data:image/webp;base64,")) {
       const ts = Date.now();
-      const blob = await dataUrlToBlob(item.bild_data);
+      const blob = dataUrlToBlob(item.bild_data);
       const hauptPath = `haupt/${ts}_${slug}.webp`;
       const { error: upErr } = await supabaseClient.storage
         .from("solargrafien-bilder")
