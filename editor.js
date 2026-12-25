@@ -1644,10 +1644,124 @@
     }
   }
 
+  function isKunstArchivEmbed() {
+    try {
+      return new URLSearchParams(window.location.search).get("embed") === "kunstarchiv";
+    } catch {
+      return false;
+    }
+  }
+
+  function initKunstArchivEmbed() {
+    if (!isKunstArchivEmbed()) return;
+    document.body.classList.add("embed-kunstarchiv");
+    const saveBtn = document.getElementById("btn-save-kunstarchiv");
+    const dlBtn = document.getElementById("btn-download");
+    if (saveBtn) saveBtn.classList.remove("hidden");
+    if (dlBtn) dlBtn.classList.remove("ed-btn-primary");
+
+    let activeArtworkCode = "SOL";
+
+    async function loadFromKunstArchiv(imageUrl, sourceName, artworkCode) {
+      if (!imageUrl) return;
+      activeArtworkCode = String(artworkCode || "SOL").replace(/[^a-zA-Z0-9_-]/g, "_") || "SOL";
+      if (saveBtn) saveBtn.disabled = true;
+      if (dlBtn) dlBtn.disabled = true;
+      setStatus("Lade Werk-Scan aus kunstArchiv…");
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error("Bild konnte nicht geladen werden."));
+          el.src = imageUrl;
+        });
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        c.getContext("2d").drawImage(img, 0, 0);
+
+        originalDims = { w: c.width, h: c.height };
+        sourceCanvas = scaleToCanvas(c, MAX_EXPORT_DIM);
+        previewCanvas = scaleToCanvas(sourceCanvas, MAX_PREVIEW_DIM);
+        currentFileName = activeArtworkCode;
+        params = { ...DEFAULT_PARAMS, crop: { ...FULL_CROP } };
+        eyedropperActive = false;
+        if (cropMode) exitCropMode(false);
+        compareEnabled = true;
+        comparePos = 0.5;
+
+        document.getElementById("editor-dropzone").classList.add("hidden");
+        document.getElementById("editor-stage").classList.remove("hidden");
+        if (saveBtn) saveBtn.disabled = false;
+        if (dlBtn) dlBtn.disabled = false;
+        const infoEl = document.getElementById("file-info");
+        if (infoEl) {
+          infoEl.textContent = `${sourceName || activeArtworkCode} · ${originalDims.w}×${originalDims.h}px`;
+        }
+        syncControlsFromParams();
+        renderNow();
+        setStatus("Bereit – bearbeite dein Positiv und speichere es direkt nach 04_invertiert/.");
+      } catch (err) {
+        console.error("kunstArchiv load error:", err);
+        setStatus(`Fehler beim Laden: ${err.message}`, true);
+      }
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener("click", () => {
+        if (!sourceCanvas) return;
+        saveBtn.disabled = true;
+        setStatus("Rendere & übertrage nach 04_invertiert/…");
+        const format = document.getElementById("export-format").value || "image/webp";
+        const maxDimVal = Number(document.getElementById("export-size").value) || MAX_EXPORT_DIM;
+        const working = scaleToCanvas(sourceCanvas, maxDimVal);
+        const outCanvas = document.createElement("canvas");
+        renderTransformed(working, outCanvas, true);
+
+        const extMap = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" };
+        const ext = extMap[format] || "webp";
+        const filename = `${activeArtworkCode}_positiv.${ext}`;
+
+        outCanvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              setStatus("Bild konnte nicht gerendert werden.", true);
+              saveBtn.disabled = false;
+              return;
+            }
+            window.parent.postMessage(
+              { type: "kunstarchiv:save", blob, filename },
+              window.location.origin,
+            );
+          },
+          format,
+          0.92,
+        );
+      });
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "kunstarchiv:load") {
+        loadFromKunstArchiv(msg.imageUrl, msg.filename, msg.artworkCode);
+      } else if (msg.type === "kunstarchiv:saved") {
+        if (saveBtn) saveBtn.disabled = false;
+        setStatus(msg.message || (msg.ok ? "Gespeichert!" : "Speichern fehlgeschlagen."), !msg.ok);
+      }
+    });
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "kunstarchiv:ready" }, window.location.origin);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
     applyTranslations();
     syncControlsFromParams();
     loadDraftImageIfFromSubmit();
+    initKunstArchivEmbed();
   });
 })();

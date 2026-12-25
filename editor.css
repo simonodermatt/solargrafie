@@ -721,3 +721,17 @@ body.editor-page header.editor-header {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Eingebetteter Modus für kunstArchiv (?embed=kunstarchiv) */
+body.embed-kunstarchiv .editor-header,
+body.embed-kunstarchiv .editor-intro,
+body.embed-kunstarchiv #bottom-bar,
+body.embed-kunstarchiv #btn-handoff-submit,
+body.embed-kunstarchiv #btn-new-file {
+  display: none !important;
+}
+
+body.embed-kunstarchiv .editor-main {
+  padding: 12px 14px 18px;
+  max-width: none;
+}
