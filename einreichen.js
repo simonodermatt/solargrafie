@@ -17,6 +17,7 @@
       : null;
 
   const HANDOFF_KEY = "solargrafie_editor_handoff";
+  const DRAFT_KEY = "solargrafie_submit_draft";
   const MAX_IMAGE_DIM = 1200;
   const MAX_DATAURL_LEN = 690000;
   const PAGE_LOADED_AT = Date.now();
@@ -53,6 +54,10 @@
       lblImage: "Foto hochladen (optional · JPG, PNG, WebP oder TIFF)",
       btnPickImg: "Bild auswählen",
       btnRemoveImg: "Entfernen",
+      btnQuickInvert: "☀ Negativ umwandeln",
+      btnQuickMirror: "⇄ Spiegeln",
+      btnRefineEditor: "✎ Feinschliff im Umwandler",
+      draftRestored: "Dein Entwurf und das bearbeitete Bild wurden übernommen!",
       imgHint: "Wird automatisch auf max. 1200 px verkleinert und EXIF-/GPS-Daten werden vor dem Senden entfernt.",
       imgFromEditor: "Bild wurde direkt aus dem Foto-Umwandler übernommen!",
       lblNote: "Notiz / Geschichte zum Bild",
@@ -101,6 +106,10 @@
       lblImage: "Upload photo (optional · JPG, PNG, WebP, TIFF)",
       btnPickImg: "Choose image",
       btnRemoveImg: "Remove",
+      btnQuickInvert: "☀ Invert negative",
+      btnQuickMirror: "⇄ Mirror",
+      btnRefineEditor: "✎ Fine-tune in converter",
+      draftRestored: "Your draft and edited image have been restored!",
       imgHint: "Automatically resized to max 1200 px and stripped of EXIF/GPS data before sending.",
       imgFromEditor: "Image imported straight from the Photo Converter!",
       lblNote: "Note / story",
@@ -149,6 +158,10 @@
       lblImage: "Ajouter une photo (optionnel · JPG, PNG, WebP, TIFF)",
       btnPickImg: "Choisir une image",
       btnRemoveImg: "Retirer",
+      btnQuickInvert: "☀ Inverser le négatif",
+      btnQuickMirror: "⇄ Miroir",
+      btnRefineEditor: "✎ Affiner dans le convertisseur",
+      draftRestored: "Votre brouillon et l'image modifiée ont été repris !",
       imgHint: "Redimensionnée à 1200 px max et nettoyée des métadonnées EXIF/GPS.",
       imgFromEditor: "Image importée depuis le convertisseur !",
       lblNote: "Note / histoire",
@@ -197,6 +210,10 @@
       lblImage: "Carica foto (opzionale · JPG, PNG, WebP, TIFF)",
       btnPickImg: "Scegli immagine",
       btnRemoveImg: "Rimuovi",
+      btnQuickInvert: "☀ Inverti negativo",
+      btnQuickMirror: "⇄ Specchia",
+      btnRefineEditor: "✎ Rifinisci nel convertitore",
+      draftRestored: "Bozza e immagine modificata ripristinate!",
       imgHint: "Ridimensionata automaticamente a max 1200 px senza dati EXIF/GPS.",
       imgFromEditor: "Immagine importata dal convertitore!",
       lblNote: "Nota / storia",
@@ -245,6 +262,10 @@
       lblImage: "Фото (необов'язково · JPG, PNG, WebP, TIFF)",
       btnPickImg: "Обрати фото",
       btnRemoveImg: "Видалити",
+      btnQuickInvert: "☀ Інвертувати негатив",
+      btnQuickMirror: "⇄ Віддзеркалити",
+      btnRefineEditor: "✎ Доопрацювати в конвертері",
+      draftRestored: "Чернетку та оброблене фото відновлено!",
       imgHint: "Автоматично зменшується до 1200 px без EXIF/GPS.",
       imgFromEditor: "Фото перенесено з конвертера!",
       lblNote: "Нотатка / історія",
@@ -293,6 +314,10 @@
       lblImage: "Фото (необязательно · JPG, PNG, WebP, TIFF)",
       btnPickImg: "Выбрать фото",
       btnRemoveImg: "Удалить",
+      btnQuickInvert: "☀ Инвертировать негатив",
+      btnQuickMirror: "⇄ Отразить",
+      btnRefineEditor: "✎ Доработать в конвертере",
+      draftRestored: "Черновик и обработанное фото восстановлены!",
       imgHint: "Автоматически сжимается до 1200 px без EXIF/GPS.",
       imgFromEditor: "Фото перенесено из конвертера!",
       lblNote: "Заметка / история",
@@ -341,6 +366,10 @@
       lblImage: "Foto (opcional · JPG, PNG, WebP, TIFF)",
       btnPickImg: "Elegir imagen",
       btnRemoveImg: "Quitar",
+      btnQuickInvert: "☀ Invertir negativo",
+      btnQuickMirror: "⇄ Espejo",
+      btnRefineEditor: "✎ Ajustar en conversor",
+      draftRestored: "¡Borrador e imagen editada restaurados!",
       imgHint: "Redimensionada automáticamente a máx. 1200 px sin datos EXIF/GPS.",
       imgFromEditor: "¡Imagen importada desde el conversor!",
       lblNote: "Nota / historia",
@@ -367,6 +396,9 @@
   let marker = null;
   let selectedLatLng = null;
   let preparedDataUrl = null;
+  let rawUploadDataUrl = null;
+  let quickInvertOn = false;
+  let quickMirrorOn = false;
 
   function t(key) {
     return (UI_STRINGS[currentLang] && UI_STRINGS[currentLang][key]) || UI_STRINGS.de[key] || key;
@@ -404,6 +436,9 @@
       "lbl-image": "lblImage",
       "btn-pick-img": "btnPickImg",
       "btn-remove-img": "btnRemoveImg",
+      "btn-quick-invert": "btnQuickInvert",
+      "btn-quick-mirror": "btnQuickMirror",
+      "btn-refine-editor": "btnRefineEditor",
       "img-hint": "imgHint",
       "lbl-note": "lblNote",
       "lbl-consent": "lblConsent",
@@ -598,29 +633,165 @@
     throw new Error("Image too large");
   }
 
-  function showPreview(dataUrl) {
+  function updateImageButtons() {
+    const hasImg = Boolean(preparedDataUrl);
+    document.getElementById("btn-remove-img").classList.toggle("hidden", !hasImg);
+    document.getElementById("btn-quick-invert").classList.toggle("hidden", !hasImg);
+    document.getElementById("btn-quick-mirror").classList.toggle("hidden", !hasImg);
+    document.getElementById("btn-refine-editor").classList.toggle("hidden", !hasImg);
+    document.getElementById("btn-to-editor").classList.toggle("hidden", hasImg);
+
+    const invBtn = document.getElementById("btn-quick-invert");
+    const mirBtn = document.getElementById("btn-quick-mirror");
+    invBtn.classList.toggle("submit-btn-primary", quickInvertOn);
+    mirBtn.classList.toggle("submit-btn-primary", quickMirrorOn);
+  }
+
+  function showPreview(dataUrl, keepRaw = false) {
     preparedDataUrl = dataUrl;
+    if (!keepRaw) {
+      rawUploadDataUrl = dataUrl;
+      quickInvertOn = false;
+      quickMirrorOn = false;
+    }
     const img = document.getElementById("upload-preview");
     img.src = dataUrl;
     img.classList.remove("hidden");
-    document.getElementById("btn-remove-img").classList.remove("hidden");
+    updateImageButtons();
   }
 
   function clearPreview() {
     preparedDataUrl = null;
+    rawUploadDataUrl = null;
+    quickInvertOn = false;
+    quickMirrorOn = false;
     const img = document.getElementById("upload-preview");
     img.src = "";
     img.classList.add("hidden");
-    document.getElementById("btn-remove-img").classList.add("hidden");
+    updateImageButtons();
   }
 
-  function checkEditorHandoff() {
+  function applyQuickTransform() {
+    if (!rawUploadDataUrl) return;
+    if (!quickInvertOn && !quickMirrorOn) {
+      showPreview(rawUploadDataUrl, true);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      if (quickMirrorOn) {
+        ctx.translate(c.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(img, 0, 0);
+      if (quickInvertOn) {
+        const imd = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imd.data;
+        const hR = new Uint32Array(256);
+        const hG = new Uint32Array(256);
+        const hB = new Uint32Array(256);
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = 255 - d[i];
+          d[i + 1] = 255 - d[i + 1];
+          d[i + 2] = 255 - d[i + 2];
+          if ((i & 15) === 0) {
+            hR[d[i]]++;
+            hG[d[i + 1]]++;
+            hB[d[i + 2]]++;
+          }
+        }
+        const total = d.length / 16;
+        const pct = (hist, p) => {
+          const tgt = total * p;
+          let acc = 0;
+          for (let v = 0; v < 256; v++) {
+            acc += hist[v];
+            if (acc >= tgt) return v;
+          }
+          return 255;
+        };
+        const loR = pct(hR, 0.005), hiR = Math.max(loR + 1, pct(hR, 0.995));
+        const loG = pct(hG, 0.005), hiG = Math.max(loG + 1, pct(hG, 0.995));
+        const loB = pct(hB, 0.005), hiB = Math.max(loB + 1, pct(hB, 0.995));
+        const sR = 255 / (hiR - loR), sG = 255 / (hiG - loG), sB = 255 / (hiB - loB);
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = Math.max(0, Math.min(255, (d[i] - loR) * sR));
+          d[i + 1] = Math.max(0, Math.min(255, (d[i + 1] - loG) * sG));
+          d[i + 2] = Math.max(0, Math.min(255, (d[i + 2] - loB) * sB));
+        }
+        ctx.putImageData(imd, 0, 0);
+      }
+      const nextUrl = c.toDataURL("image/webp", 0.78);
+      if (nextUrl.startsWith("data:image/webp;base64,")) {
+        showPreview(nextUrl, true);
+      }
+    };
+    img.src = rawUploadDataUrl;
+  }
+
+  function saveDraftAndOpenEditor() {
     try {
-      const dataUrl = sessionStorage.getItem(HANDOFF_KEY);
-      if (dataUrl && dataUrl.startsWith("data:image/webp;base64,") && dataUrl.length <= MAX_DATAURL_LEN) {
-        showPreview(dataUrl);
+      const draft = {
+        titel: document.getElementById("f-title").value,
+        placed: document.getElementById("f-placed").value,
+        opened: document.getElementById("f-opened").value,
+        kamera: document.getElementById("f-camera").value,
+        fotopapier: document.getElementById("f-paper").value,
+        owner: document.getElementById("f-owner").value,
+        email: document.getElementById("f-email").value,
+        notiz: document.getElementById("f-note").value,
+        fuzz: document.getElementById("f-fuzz").checked,
+        consent: document.getElementById("f-consent").checked,
+        lat: selectedLatLng ? selectedLatLng.lat : null,
+        lng: selectedLatLng ? selectedLatLng.lng : null,
+        // Rohes Bild übergeben, falls noch nicht manuell im Editor bearbeitet (sonst aktuelles)
+        imageData: rawUploadDataUrl || preparedDataUrl || null,
+      };
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (err) {
+      console.warn("Draft save failed:", err);
+    }
+    window.location.href = "editor.html?from=submit";
+  }
+
+  function restoreDraftIfAny() {
+    let restored = false;
+    try {
+      const rawDraft = sessionStorage.getItem(DRAFT_KEY);
+      if (rawDraft) {
+        const d = JSON.parse(rawDraft);
+        if (d.titel) document.getElementById("f-title").value = d.titel;
+        if (d.placed) document.getElementById("f-placed").value = d.placed;
+        if (d.opened) document.getElementById("f-opened").value = d.opened;
+        if (d.kamera) document.getElementById("f-camera").value = d.kamera;
+        if (d.fotopapier) document.getElementById("f-paper").value = d.fotopapier;
+        if (d.owner) document.getElementById("f-owner").value = d.owner;
+        if (d.email) document.getElementById("f-email").value = d.email;
+        if (d.notiz) document.getElementById("f-note").value = d.notiz;
+        if (typeof d.fuzz === "boolean") document.getElementById("f-fuzz").checked = d.fuzz;
+        if (typeof d.consent === "boolean") document.getElementById("f-consent").checked = d.consent;
+        if (Number.isFinite(d.lat) && Number.isFinite(d.lng)) {
+          setSelectedLocation(d.lat, d.lng, 12);
+        }
+        if (d.imageData && d.imageData.startsWith("data:image/webp;base64,")) {
+          showPreview(d.imageData);
+        }
+        restored = true;
+      }
+    } catch {
+      // ignore invalid draft
+    }
+
+    try {
+      const handoff = sessionStorage.getItem(HANDOFF_KEY);
+      if (handoff && handoff.startsWith("data:image/webp;base64,") && handoff.length <= MAX_DATAURL_LEN) {
+        showPreview(handoff);
         sessionStorage.removeItem(HANDOFF_KEY);
-        setStatus(t("imgFromEditor"), "ok");
+        setStatus(restored ? t("draftRestored") : t("imgFromEditor"), "ok");
       }
     } catch {
       // ignore storage errors
@@ -688,6 +859,12 @@
       if (error) throw error;
 
       setStatus(t("okSent"), "ok");
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+        sessionStorage.removeItem(HANDOFF_KEY);
+      } catch {
+        // ignore
+      }
       document.getElementById("submit-form").reset();
       clearPreview();
       selectedLatLng = null;
@@ -730,6 +907,15 @@
       fileInput.value = "";
       clearPreview();
     });
+    document.getElementById("btn-quick-invert").addEventListener("click", () => {
+      quickInvertOn = !quickInvertOn;
+      applyQuickTransform();
+    });
+    document.getElementById("btn-quick-mirror").addEventListener("click", () => {
+      quickMirrorOn = !quickMirrorOn;
+      applyQuickTransform();
+    });
+    document.getElementById("btn-refine-editor").addEventListener("click", saveDraftAndOpenEditor);
 
     fileInput.addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
@@ -751,6 +937,6 @@
     bindEvents();
     applyTranslations();
     initMap();
-    checkEditorHandoff();
+    restoreDraftIfAny();
   });
 })();

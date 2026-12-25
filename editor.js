@@ -72,6 +72,7 @@
       sizeOriginal: "Original (bis 2400px)",
       btnDownload: "Fertiges Bild speichern",
       btnHandoffSubmit: "Auf der Karte einreichen",
+      btnHandoffReturn: "✓ Übernehmen & zurück zum Einreichen",
       btnDonateHeader: "Kaffee spendieren",
       donateTitle: "Gefällt dir der kostenlose Umwandler?",
       donateSub: "Dieses Tool ist gratis, werbefrei und ohne Tracking. Wenn es dir geholfen hat, freuen wir uns über einen kleinen Beitrag für Betrieb & neue Kameras.",
@@ -147,6 +148,7 @@
       sizeOriginal: "Original (up to 2400px)",
       btnDownload: "Download image",
       btnHandoffSubmit: "Submit to map",
+      btnHandoffReturn: "✓ Apply & return to submit",
       btnDonateHeader: "Buy a coffee",
       donateTitle: "Enjoying this free converter?",
       donateSub: "This tool is free, ad-free, and tracking-free. If it helped you, a small tip helps keep the map and school projects going.",
@@ -222,6 +224,7 @@
       sizeOriginal: "Original (max. 2400px)",
       btnDownload: "Télécharger l'image",
       btnHandoffSubmit: "Proposer sur la carte",
+      btnHandoffReturn: "✓ Appliquer et retourner",
       btnDonateHeader: "Offrir un café",
       donateTitle: "Cet outil gratuit vous est utile ?",
       donateSub: "Gratuit, sans pub ni suivi. Un petit soutien aide à faire vivre la carte et les projets scolaires.",
@@ -297,6 +300,7 @@
       sizeOriginal: "Originale (fino a 2400px)",
       btnDownload: "Scarica immagine",
       btnHandoffSubmit: "Invia sulla mappa",
+      btnHandoffReturn: "✓ Applica e torna",
       btnDonateHeader: "Offri un caffè",
       donateTitle: "Ti piace il convertitore gratuito?",
       donateSub: "Gratuito, senza pubblicità né tracciamento. Un piccolo contributo aiuta a sostenere la mappa e le scuole.",
@@ -372,6 +376,7 @@
       sizeOriginal: "Оригінал (до 2400px)",
       btnDownload: "Зберегти фото",
       btnHandoffSubmit: "Надіслати на мапу",
+      btnHandoffReturn: "✓ Застосувати й повернутись",
       btnDonateHeader: "Пригостити кавою",
       donateTitle: "Подобається безкоштовний конвертер?",
       donateSub: "Інструмент безкоштовний, без реклами й стеження. Невелика підтримка допомагає розвивати мапу та шкільні проєкти.",
@@ -447,6 +452,7 @@
       sizeOriginal: "Оригинал (до 2400px)",
       btnDownload: "Сохранить фото",
       btnHandoffSubmit: "Отправить на карту",
+      btnHandoffReturn: "✓ Применить и вернуться",
       btnDonateHeader: "Угостить кофе",
       donateTitle: "Нравится бесплатный конвертер?",
       donateSub: "Инструмент бесплатный, без рекламы и слежки. Небольшая поддержка помогает развивать карту и школьные проекты.",
@@ -522,6 +528,7 @@
       sizeOriginal: "Original (hasta 2400px)",
       btnDownload: "Descargar imagen",
       btnHandoffSubmit: "Enviar al mapa",
+      btnHandoffReturn: "✓ Aplicar y volver",
       btnDonateHeader: "Invitar a un café",
       donateTitle: "¿Te gusta este conversor gratuito?",
       donateSub: "Gratis, sin anuncios ni rastreo. Un pequeño apoyo ayuda a mantener el mapa y los proyectos escolares.",
@@ -552,6 +559,10 @@
   }
 
   // Original full-res source (HTMLCanvasElement) & working preview canvas
+  const DRAFT_KEY = "solargrafie_submit_draft";
+  function isFromSubmit() {
+    return new URLSearchParams(window.location.search).get("from") === "submit";
+  }
   let sourceCanvas = null;
   let previewCanvas = null;
   let preBalancePreviewCanvas = null; // Inverted + warped + auto-contrast, BEFORE WB/temp
@@ -700,7 +711,7 @@
       "lbl-size": "lblSize",
       "opt-size-orig": "sizeOriginal",
       "btn-download-label": "btnDownload",
-      "btn-handoff-label": "btnHandoffSubmit",
+      "btn-handoff-label": isFromSubmit() ? "btnHandoffReturn" : "btnHandoffSubmit",
       "btn-donate-top-label": "btnDonateHeader",
       "donate-modal-title": "donateModalTitle",
       "donate-sub": "donateSub",
@@ -1593,9 +1604,42 @@
     });
   }
 
+  function loadDraftImageIfFromSubmit() {
+    if (!isFromSubmit()) return;
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d.imageData || !d.imageData.startsWith("data:image/webp;base64,")) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        c.getContext("2d").drawImage(img, 0, 0);
+        originalDims = { w: c.width, h: c.height };
+        sourceCanvas = scaleToCanvas(c, MAX_EXPORT_DIM);
+        previewCanvas = scaleToCanvas(sourceCanvas, MAX_PREVIEW_DIM);
+        currentFileName = (d.titel || "solargrafie").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40) || "solargrafie";
+        params.crop = { ...FULL_CROP };
+        document.getElementById("editor-dropzone").classList.add("hidden");
+        document.getElementById("editor-stage").classList.remove("hidden");
+        document.getElementById("btn-download").disabled = false;
+        document.getElementById("btn-handoff-submit").disabled = false;
+        document.getElementById("file-info").textContent = `${originalDims.w}×${originalDims.h}px`;
+        syncControlsFromParams();
+        renderNow();
+      };
+      img.src = d.imageData;
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
     applyTranslations();
     syncControlsFromParams();
+    loadDraftImageIfFromSubmit();
   });
 })();
