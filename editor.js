@@ -47,6 +47,17 @@
       btnRotateL: "90° links",
       btnRotateR: "90° rechts",
       lblStraighten: "Horizont drehen",
+      lblCanCurve: "Dosenkrümmung",
+      lblKeystone: "Perspektive (Trapez)",
+      btnCrop: "Zuschneiden",
+      btnCropReset: "Zuschnitt zurücksetzen",
+      btnCropApply: "Anwenden",
+      btnCropCancel: "Abbrechen",
+      cropFree: "Frei",
+      btnEyedropper: "Pipette",
+      statusEyedropperHint: "Tippe oder klicke auf eine neutrale graue/weisse Stelle im Bild.",
+      statusEyedropperDone: "Weißabgleich gesetzt (R {r}% · G {g}% · B {b}%).",
+      statusEyedropperDark: "Zu dunkel – bitte eine hellere neutrale Stelle wählen.",
       lblExposure: "Helligkeit",
       lblContrast: "Kontrast",
       lblGamma: "Gamma",
@@ -110,6 +121,17 @@
       btnRotateL: "90° left",
       btnRotateR: "90° right",
       lblStraighten: "Straighten",
+      lblCanCurve: "Can curve",
+      lblKeystone: "Keystone (tilt)",
+      btnCrop: "Crop",
+      btnCropReset: "Reset crop",
+      btnCropApply: "Apply",
+      btnCropCancel: "Cancel",
+      cropFree: "Free",
+      btnEyedropper: "Eyedropper",
+      statusEyedropperHint: "Click or tap a neutral gray/white spot on the image.",
+      statusEyedropperDone: "White balance set (R {r}% · G {g}% · B {b}%).",
+      statusEyedropperDark: "Too dark – please pick a brighter neutral spot.",
       lblExposure: "Brightness",
       lblContrast: "Contrast",
       lblGamma: "Gamma",
@@ -173,6 +195,17 @@
       btnRotateL: "90° gauche",
       btnRotateR: "90° droite",
       lblStraighten: "Redresser",
+      lblCanCurve: "Courbure boîte",
+      lblKeystone: "Perspective",
+      btnCrop: "Recadrer",
+      btnCropReset: "Annuler recadrage",
+      btnCropApply: "Appliquer",
+      btnCropCancel: "Annuler",
+      cropFree: "Libre",
+      btnEyedropper: "Pipette",
+      statusEyedropperHint: "Cliquez sur une zone neutre grise ou blanche.",
+      statusEyedropperDone: "Balance des blancs réglée (R {r}% · V {g}% · B {b}%).",
+      statusEyedropperDark: "Trop sombre – choisissez une zone plus claire.",
       lblExposure: "Luminosité",
       lblContrast: "Contraste",
       lblGamma: "Gamma",
@@ -236,6 +269,17 @@
       btnRotateL: "90° sinistra",
       btnRotateR: "90° destra",
       lblStraighten: "Raddrizza",
+      lblCanCurve: "Curvatura lattina",
+      lblKeystone: "Prospettiva",
+      btnCrop: "Ritaglia",
+      btnCropReset: "Ripristina taglio",
+      btnCropApply: "Applica",
+      btnCropCancel: "Annulla",
+      cropFree: "Libero",
+      btnEyedropper: "Contagocce",
+      statusEyedropperHint: "Tocca una zona neutra grigia o bianca nell'immagine.",
+      statusEyedropperDone: "Bilanciamento impostato (R {r}% · G {g}% · B {b}%).",
+      statusEyedropperDark: "Troppo scuro – scegli un punto più chiaro.",
       lblExposure: "Luminosità",
       lblContrast: "Contrasto",
       lblGamma: "Gamma",
@@ -299,6 +343,17 @@
       btnRotateL: "90° ліворуч",
       btnRotateR: "90° праворуч",
       lblStraighten: "Вирівняти горизонт",
+      lblCanCurve: "Кривизна банки",
+      lblKeystone: "Перспектива",
+      btnCrop: "Обрізати",
+      btnCropReset: "Скинути обрізку",
+      btnCropApply: "Застосувати",
+      btnCropCancel: "Скасувати",
+      cropFree: "Вільно",
+      btnEyedropper: "Піпетка",
+      statusEyedropperHint: "Натисніть на нейтральну сіру або білу ділянку.",
+      statusEyedropperDone: "Баланс білого (R {r}% · G {g}% · B {b}%).",
+      statusEyedropperDark: "Занадто темно — оберіть світлішу точку.",
       lblExposure: "Яскравість",
       lblContrast: "Контраст",
       lblGamma: "Гамма",
@@ -362,6 +417,17 @@
       btnRotateL: "90° влево",
       btnRotateR: "90° вправо",
       lblStraighten: "Выровнять горизонт",
+      lblCanCurve: "Кривизна банки",
+      lblKeystone: "Перспектива",
+      btnCrop: "Обрезать",
+      btnCropReset: "Сбросить обрезку",
+      btnCropApply: "Применить",
+      btnCropCancel: "Отмена",
+      cropFree: "Свободно",
+      btnEyedropper: "Пипетка",
+      statusEyedropperHint: "Нажмите на нейтральную серую или белую область.",
+      statusEyedropperDone: "Баланс белого (R {r}% · G {g}% · B {b}%).",
+      statusEyedropperDark: "Слишком темно — выберите точку светлее.",
       lblExposure: "Яркость",
       lblContrast: "Контраст",
       lblGamma: "Гамма",
@@ -425,6 +491,17 @@
       btnRotateL: "90° izq.",
       btnRotateR: "90° der.",
       lblStraighten: "Enderezar",
+      lblCanCurve: "Curvatura lata",
+      lblKeystone: "Perspectiva",
+      btnCrop: "Recortar",
+      btnCropReset: "Restablecer recorte",
+      btnCropApply: "Aplicar",
+      btnCropCancel: "Cancelar",
+      cropFree: "Libre",
+      btnEyedropper: "Cuentagotas",
+      statusEyedropperHint: "Pulsa en una zona neutra gris o blanca.",
+      statusEyedropperDone: "Balance de blancos (R {r}% · G {g}% · B {b}%).",
+      statusEyedropperDark: "Demasiado oscuro – elige un punto más claro.",
       lblExposure: "Brillo",
       lblContrast: "Contraste",
       lblGamma: "Gamma",
@@ -470,11 +547,20 @@
   // Original full-res source (HTMLCanvasElement) & working preview canvas
   let sourceCanvas = null;
   let previewCanvas = null;
+  let preBalancePreviewCanvas = null; // Inverted + warped + auto-contrast, BEFORE WB/temp
   let currentFileName = "solargrafie";
   let originalDims = { w: 0, h: 0 };
   let compareEnabled = true;
   let comparePos = 0.5;
   let rafPending = false;
+
+  // V2 interactive modes
+  let eyedropperActive = false;
+  let cropMode = false;
+  let cropAspect = null; // null = free, number = width/height in canvas pixels
+  let draftCrop = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+
+  const FULL_CROP = { x: 0, y: 0, w: 1, h: 1 };
 
   const DEFAULT_PARAMS = {
     invert: true,
@@ -482,6 +568,9 @@
     autoContrast: true,
     rotate90: 0, // 0, 90, 180, 270
     straighten: 0, // -15 .. +15 deg
+    canCurve: 0, // -100 .. +100 cylindrical horizon correction
+    keystone: 0, // -60 .. +60 vertical trapezoid correction
+    crop: { ...FULL_CROP },
     brightness: 0, // -100 .. +100
     contrast: 18, // -100 .. +100
     gamma: 100, // 40 .. 220 (divided by 100)
@@ -491,6 +580,13 @@
     green: 100,
     blue: 100,
   };
+
+  function isCropped(crop) {
+    return (
+      crop &&
+      (crop.x > 0.002 || crop.y > 0.002 || crop.w < 0.996 || crop.h < 0.996)
+    );
+  }
 
   let params = { ...DEFAULT_PARAMS };
 
@@ -524,6 +620,8 @@
 
   const SLIDERS = [
     ["s-straighten", "straighten", "°"],
+    ["s-can-curve", "canCurve", ""],
+    ["s-keystone", "keystone", ""],
     ["s-brightness", "brightness", ""],
     ["s-contrast", "contrast", ""],
     ["s-gamma", "gamma", "%"],
@@ -574,6 +672,14 @@
       "btn-rot-l": "btnRotateL",
       "btn-rot-r": "btnRotateR",
       "lbl-straighten": "lblStraighten",
+      "lbl-can-curve": "lblCanCurve",
+      "lbl-keystone": "lblKeystone",
+      "btn-crop-label": "btnCrop",
+      "btn-crop-reset-label": "btnCropReset",
+      "btn-crop-apply": "btnCropApply",
+      "btn-crop-cancel": "btnCropCancel",
+      "crop-r-free": "cropFree",
+      "btn-eyedropper-label": "btnEyedropper",
       "lbl-brightness": "lblExposure",
       "lbl-contrast": "lblContrast",
       "lbl-gamma": "lblGamma",
@@ -615,7 +721,11 @@
     document.getElementById("btn-invert").classList.toggle("ed-btn-active", params.invert);
     document.getElementById("btn-mirror").classList.toggle("ed-btn-active", params.mirror);
     document.getElementById("btn-auto-contrast").classList.toggle("ed-btn-active", params.autoContrast);
-    document.getElementById("btn-compare").classList.toggle("ed-btn-active", compareEnabled);
+    document.getElementById("btn-compare").classList.toggle("ed-btn-active", compareEnabled && !cropMode);
+    document.getElementById("btn-crop").classList.toggle("ed-btn-active", cropMode);
+    document.getElementById("btn-crop-reset").classList.toggle("hidden", cropMode || !isCropped(params.crop));
+    document.getElementById("btn-eyedropper").classList.toggle("ed-btn-active", eyedropperActive);
+    document.getElementById("compare-stage").classList.toggle("eyedropper-active", eyedropperActive);
   }
 
   function scaleToCanvas(imgOrCanvas, maxDim) {
@@ -705,6 +815,12 @@
       const rawBase = (file.name || "solargrafie").replace(/\.[^.]+$/, "");
       currentFileName = rawBase.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 60) || "solargrafie";
 
+      params.crop = { ...FULL_CROP };
+      cropMode = false;
+      eyedropperActive = false;
+      document.getElementById("crop-overlay").classList.add("hidden");
+      document.getElementById("crop-toolbar").classList.add("hidden");
+
       document.getElementById("editor-dropzone").classList.add("hidden");
       document.getElementById("editor-stage").classList.remove("hidden");
       document.getElementById("btn-download").disabled = false;
@@ -724,27 +840,106 @@
     }
   }
 
-  function renderTransformed(inputCanvas, outCanvas, applyAdjustments) {
+  // Schnelle bilineare Entzerrung für Dosenkrümmung (Zylinderbogen) & Trapez-Perspektive
+  function applyCanAndKeystoneWarp(srcImageData, w, h, canCurve, keystone) {
+    const src = srcImageData.data;
+    const dst = new Uint8ClampedArray(src.length);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const invCx = 1 / Math.max(1, cx);
+    const invCy = 1 / Math.max(1, cy);
+    const kCurve = canCurve * 0.0045;
+    const kKey = keystone * 0.0055;
+    const wMax = w - 1;
+    const hMax = h - 1;
+
+    for (let y = 0; y < h; y++) {
+      const ny = (y - cy) * invCy;
+      const sxScale = 1 + kKey * ny;
+      const invSxScale = Math.abs(sxScale) > 0.05 ? 1 / sxScale : 1;
+      const rowOffset = y * w * 4;
+
+      for (let x = 0; x < w; x++) {
+        const nx = (x - cx) * invCx;
+        const srcNx = nx * invSxScale;
+        const srcNy = ny + kCurve * (nx * nx - 0.33);
+
+        const sx = (srcNx * cx) + cx;
+        const sy = (srcNy * cy) + cy;
+        const di = rowOffset + x * 4;
+
+        if (sx < 0 || sx >= wMax || sy < 0 || sy >= hMax) {
+          dst[di + 3] = 255;
+          continue;
+        }
+
+        const x0 = sx | 0;
+        const y0 = sy | 0;
+        const fx = sx - x0;
+        const fy = sy - y0;
+        const fx1 = 1 - fx;
+        const fy1 = 1 - fy;
+
+        const w00 = fx1 * fy1;
+        const w10 = fx * fy1;
+        const w01 = fx1 * fy;
+        const w11 = fx * fy;
+
+        const i00 = (y0 * w + x0) * 4;
+        const i10 = i00 + 4;
+        const i01 = i00 + w * 4;
+        const i11 = i01 + 4;
+
+        dst[di] = src[i00] * w00 + src[i10] * w10 + src[i01] * w01 + src[i11] * w11;
+        dst[di + 1] = src[i00 + 1] * w00 + src[i10 + 1] * w10 + src[i01 + 1] * w01 + src[i11 + 1] * w11;
+        dst[di + 2] = src[i00 + 2] * w00 + src[i10 + 2] * w10 + src[i01 + 2] * w01 + src[i11 + 2] * w11;
+        dst[di + 3] = 255;
+      }
+    }
+    return new ImageData(dst, w, h);
+  }
+
+  function renderTransformed(inputCanvas, outCanvas, applyAdjustments, savePreBalance = false) {
     const rad = ((params.rotate90 + params.straighten) * Math.PI) / 180;
     const rot90Odd = (params.rotate90 % 180) !== 0;
-    const w = rot90Odd ? inputCanvas.height : inputCanvas.width;
-    const h = rot90Odd ? inputCanvas.width : inputCanvas.height;
+    const fullW = rot90Odd ? inputCanvas.height : inputCanvas.width;
+    const fullH = rot90Odd ? inputCanvas.width : inputCanvas.height;
+
+    const geomCanvas = document.createElement("canvas");
+    geomCanvas.width = fullW;
+    geomCanvas.height = fullH;
+    const gCtx = geomCanvas.getContext("2d", { willReadFrequently: true });
+    gCtx.fillStyle = "#000";
+    gCtx.fillRect(0, 0, fullW, fullH);
+
+    gCtx.save();
+    gCtx.translate(fullW / 2, fullH / 2);
+    if (params.mirror) gCtx.scale(-1, 1);
+    gCtx.rotate(rad);
+    // Slight zoom when straightening so corners stay filled
+    const zoom = params.straighten !== 0 ? 1 + Math.abs(params.straighten) * 0.014 : 1;
+    gCtx.scale(zoom, zoom);
+    gCtx.drawImage(inputCanvas, -inputCanvas.width / 2, -inputCanvas.height / 2);
+    gCtx.restore();
+
+    // Apply cylindrical can-curve & keystone distortion if active
+    if (applyAdjustments && (params.canCurve !== 0 || params.keystone !== 0)) {
+      const raw = gCtx.getImageData(0, 0, fullW, fullH);
+      const warped = applyCanAndKeystoneWarp(raw, fullW, fullH, params.canCurve, params.keystone);
+      gCtx.putImageData(warped, 0, 0);
+    }
+
+    // Crop (skipped while interactively editing the crop box!)
+    const useCrop = !cropMode && isCropped(params.crop);
+    const sx = useCrop ? Math.round(params.crop.x * fullW) : 0;
+    const sy = useCrop ? Math.round(params.crop.y * fullH) : 0;
+    const w = useCrop ? Math.max(16, Math.round(params.crop.w * fullW)) : fullW;
+    const h = useCrop ? Math.max(16, Math.round(params.crop.h * fullH)) : fullH;
 
     outCanvas.width = w;
     outCanvas.height = h;
     const ctx = outCanvas.getContext("2d", { willReadFrequently: applyAdjustments });
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    if (params.mirror) ctx.scale(-1, 1);
-    ctx.rotate(rad);
-    // Slight zoom when straightening so corners stay filled
-    const zoom = params.straighten !== 0 ? 1 + Math.abs(params.straighten) * 0.014 : 1;
-    ctx.scale(zoom, zoom);
-    ctx.drawImage(inputCanvas, -inputCanvas.width / 2, -inputCanvas.height / 2);
-    ctx.restore();
+    ctx.drawImage(geomCanvas, sx, sy, w, h, 0, 0, w, h);
 
     if (!applyAdjustments) return null;
 
@@ -795,6 +990,24 @@
     const rScale = 255 / (hiR - loR);
     const gScale = 255 / (hiG - loG);
     const bScale = 255 / (hiB - loB);
+
+    // Optional clean pre-balance snapshot for 1-click white-balance eyedropper
+    if (savePreBalance) {
+      if (!preBalancePreviewCanvas) {
+        preBalancePreviewCanvas = document.createElement("canvas");
+      }
+      preBalancePreviewCanvas.width = w;
+      preBalancePreviewCanvas.height = h;
+      const pbCtx = preBalancePreviewCanvas.getContext("2d", { willReadFrequently: true });
+      const pbData = new Uint8ClampedArray(len);
+      for (let i = 0; i < len; i += 4) {
+        pbData[i] = params.autoContrast ? (data[i] - loR) * rScale : data[i];
+        pbData[i + 1] = params.autoContrast ? (data[i + 1] - loG) * gScale : data[i + 1];
+        pbData[i + 2] = params.autoContrast ? (data[i + 2] - loB) * bScale : data[i + 2];
+        pbData[i + 3] = 255;
+      }
+      pbCtx.putImageData(new ImageData(pbData, w, h), 0, 0);
+    }
 
     // 3. Tone, Gamma, Color balance, Warmth, Saturation
     const bright = params.brightness * 1.6;
@@ -901,7 +1114,7 @@
     const afterCanvas = document.getElementById("canvas-after");
     const beforeCanvas = document.getElementById("canvas-before");
 
-    const show = compareEnabled && Boolean(previewCanvas);
+    const show = compareEnabled && !cropMode && Boolean(previewCanvas);
     overlay.classList.toggle("hidden", !show);
     divider.classList.toggle("hidden", !show);
     tagBefore.classList.toggle("hidden", !show);
@@ -915,15 +1128,134 @@
     divider.style.left = `${comparePos * 100}%`;
   }
 
+  function updateCropBoxUI() {
+    const box = document.getElementById("crop-box");
+    if (!box) return;
+    box.style.left = `${draftCrop.x * 100}%`;
+    box.style.top = `${draftCrop.y * 100}%`;
+    box.style.width = `${draftCrop.w * 100}%`;
+    box.style.height = `${draftCrop.h * 100}%`;
+  }
+
+  function applyCropAspect(ratio) {
+    cropAspect = ratio;
+    if (!ratio || !previewCanvas) return;
+    const afterCanvas = document.getElementById("canvas-after");
+    const cw = afterCanvas.width || 1;
+    const ch = afterCanvas.height || 1;
+    const targetNormRatio = (ratio * ch) / cw; // normalized width / normalized height
+    let w = draftCrop.w;
+    let h = w / targetNormRatio;
+    if (h > 1) {
+      h = 1;
+      w = h * targetNormRatio;
+    }
+    if (w > 1) {
+      w = 1;
+      h = w / targetNormRatio;
+    }
+    const cx = draftCrop.x + draftCrop.w / 2;
+    const cy = draftCrop.y + draftCrop.h / 2;
+    draftCrop = {
+      x: Math.max(0, Math.min(1 - w, cx - w / 2)),
+      y: Math.max(0, Math.min(1 - h, cy - h / 2)),
+      w,
+      h,
+    };
+    updateCropBoxUI();
+  }
+
+  function enterCropMode() {
+    if (!previewCanvas) return;
+    eyedropperActive = false;
+    cropMode = true;
+    draftCrop = isCropped(params.crop)
+      ? { ...params.crop }
+      : { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+    document.getElementById("crop-overlay").classList.remove("hidden");
+    document.getElementById("crop-toolbar").classList.remove("hidden");
+    syncControlsFromParams();
+    renderNow();
+    updateCropBoxUI();
+  }
+
+  function exitCropMode(apply) {
+    if (apply) {
+      params.crop = { ...draftCrop };
+    }
+    cropMode = false;
+    document.getElementById("crop-overlay").classList.add("hidden");
+    document.getElementById("crop-toolbar").classList.add("hidden");
+    syncControlsFromParams();
+    renderNow();
+  }
+
+  function sampleWhiteBalance(e) {
+    if (!preBalancePreviewCanvas) return;
+    const afterCanvas = document.getElementById("canvas-after");
+    const rect = afterCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const v = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const pw = preBalancePreviewCanvas.width;
+    const ph = preBalancePreviewCanvas.height;
+    const px = Math.round(u * (pw - 1));
+    const py = Math.round(v * (ph - 1));
+
+    const r = 2; // 5x5 patch
+    const x0 = Math.max(0, px - r);
+    const y0 = Math.max(0, py - r);
+    const x1 = Math.min(pw - 1, px + r);
+    const y1 = Math.min(ph - 1, py + r);
+    const pbCtx = preBalancePreviewCanvas.getContext("2d", { willReadFrequently: true });
+    const patch = pbCtx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data;
+
+    let sr = 0, sg = 0, sb = 0, cnt = 0;
+    for (let i = 0; i < patch.length; i += 4) {
+      sr += patch[i];
+      sg += patch[i + 1];
+      sb += patch[i + 2];
+      cnt++;
+    }
+    const ar = sr / cnt;
+    const ag = sg / cnt;
+    const ab = sb / cnt;
+    const gray = (ar + ag + ab) / 3;
+    if (gray < 10) {
+      setStatus(t("statusEyedropperDark"), true);
+      return;
+    }
+
+    const clampGain = (val) => Math.max(60, Math.min(140, Math.round(val)));
+    params.red = clampGain((gray / Math.max(1, ar)) * 100);
+    params.green = clampGain((gray / Math.max(1, ag)) * 100);
+    params.blue = clampGain((gray / Math.max(1, ab)) * 100);
+    params.temp = 0;
+    eyedropperActive = false;
+
+    syncControlsFromParams();
+    renderNow();
+    setStatus(
+      t("statusEyedropperDone")
+        .replace("{r}", String(params.red))
+        .replace("{g}", String(params.green))
+        .replace("{b}", String(params.blue)),
+    );
+  }
+
   function renderNow() {
     if (!previewCanvas) return;
     const afterCanvas = document.getElementById("canvas-after");
     const beforeCanvas = document.getElementById("canvas-before");
 
-    const hist = renderTransformed(previewCanvas, afterCanvas, true);
-    renderTransformed(previewCanvas, beforeCanvas, false);
+    const hist = renderTransformed(previewCanvas, afterCanvas, true, true);
+    renderTransformed(previewCanvas, beforeCanvas, false, false);
     drawHistogram(hist);
-    requestAnimationFrame(updateCompareOverlay);
+    requestAnimationFrame(() => {
+      updateCompareOverlay();
+      if (cropMode) updateCropBoxUI();
+    });
   }
 
   function scheduleRender() {
@@ -1017,7 +1349,15 @@
       btn.addEventListener("click", () => {
         const p = PRESETS[btn.dataset.preset];
         if (!p) return;
-        params = { ...p, rotate90: params.rotate90, mirror: params.mirror, straighten: params.straighten };
+        params = {
+          ...p,
+          rotate90: params.rotate90,
+          mirror: params.mirror,
+          straighten: params.straighten,
+          canCurve: params.canCurve,
+          keystone: params.keystone,
+          crop: { ...params.crop },
+        };
         syncControlsFromParams();
         scheduleRender();
       });
@@ -1053,9 +1393,112 @@
       updateCompareOverlay();
     });
     document.getElementById("btn-reset").addEventListener("click", () => {
-      params = { ...DEFAULT_PARAMS };
+      params = { ...DEFAULT_PARAMS, crop: { ...FULL_CROP } };
+      eyedropperActive = false;
+      if (cropMode) exitCropMode(false);
       syncControlsFromParams();
       scheduleRender();
+    });
+
+    // V2: Eyedropper toggle
+    document.getElementById("btn-eyedropper").addEventListener("click", () => {
+      if (!previewCanvas) return;
+      if (cropMode) exitCropMode(false);
+      eyedropperActive = !eyedropperActive;
+      syncControlsFromParams();
+      if (eyedropperActive) setStatus(t("statusEyedropperHint"));
+    });
+
+    // V2: Crop controls
+    document.getElementById("btn-crop").addEventListener("click", () => {
+      if (cropMode) exitCropMode(false);
+      else enterCropMode();
+    });
+    document.getElementById("btn-crop-cancel").addEventListener("click", () => exitCropMode(false));
+    document.getElementById("btn-crop-apply").addEventListener("click", () => exitCropMode(true));
+    document.getElementById("btn-crop-reset").addEventListener("click", () => {
+      params.crop = { ...FULL_CROP };
+      syncControlsFromParams();
+      renderNow();
+    });
+    document.querySelectorAll("[data-crop-ratio]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-crop-ratio]").forEach((b) => b.classList.remove("ed-btn-active"));
+        btn.classList.add("ed-btn-active");
+        const val = btn.dataset.cropRatio;
+        applyCropAspect(val === "free" ? null : Number(val));
+      });
+    });
+
+    // V2: Interactive crop box drag & corner resize
+    const cropOverlay = document.getElementById("crop-overlay");
+    let cropDrag = null;
+    cropOverlay.addEventListener("pointerdown", (e) => {
+      if (!cropMode) return;
+      const rect = cropOverlay.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const handleEl = e.target.closest("[data-crop-handle]");
+      const boxEl = e.target.closest("#crop-box");
+      if (!handleEl && !boxEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      cropDrag = {
+        mode: handleEl ? handleEl.dataset.cropHandle : "move",
+        startX: e.clientX,
+        startY: e.clientY,
+        rect,
+        orig: { ...draftCrop },
+      };
+      cropOverlay.setPointerCapture(e.pointerId);
+    });
+    cropOverlay.addEventListener("pointermove", (e) => {
+      if (!cropDrag) return;
+      const dx = (e.clientX - cropDrag.startX) / cropDrag.rect.width;
+      const dy = (e.clientY - cropDrag.startY) / cropDrag.rect.height;
+      const minSize = 0.08;
+      let { x, y, w, h } = cropDrag.orig;
+
+      if (cropDrag.mode === "move") {
+        x = Math.max(0, Math.min(1 - w, x + dx));
+        y = Math.max(0, Math.min(1 - h, y + dy));
+      } else {
+        if (cropDrag.mode.includes("w")) {
+          const nx = Math.max(0, Math.min(x + w - minSize, x + dx));
+          w = w + (x - nx);
+          x = nx;
+        }
+        if (cropDrag.mode.includes("e")) {
+          w = Math.max(minSize, Math.min(1 - x, w + dx));
+        }
+        if (cropDrag.mode.includes("n")) {
+          const ny = Math.max(0, Math.min(y + h - minSize, y + dy));
+          h = h + (y - ny);
+          y = ny;
+        }
+        if (cropDrag.mode.includes("s")) {
+          h = Math.max(minSize, Math.min(1 - y, h + dy));
+        }
+        if (cropAspect) {
+          const afterCanvas = document.getElementById("canvas-after");
+          const normRatio = (cropAspect * (afterCanvas.height || 1)) / (afterCanvas.width || 1);
+          h = w / normRatio;
+          if (y + h > 1) {
+            h = 1 - y;
+            w = h * normRatio;
+          }
+          if (x + w > 1) {
+            w = 1 - x;
+            h = w / normRatio;
+          }
+        }
+      }
+      draftCrop = { x, y, w, h };
+      updateCropBoxUI();
+    });
+    ["pointerup", "pointercancel"].forEach((evt) => {
+      cropOverlay.addEventListener(evt, () => {
+        cropDrag = null;
+      });
     });
 
     // Sliders
@@ -1081,6 +1524,12 @@
       updateCompareOverlay();
     };
     stage.addEventListener("pointerdown", (e) => {
+      if (cropMode) return;
+      if (eyedropperActive) {
+        e.preventDefault();
+        sampleWhiteBalance(e);
+        return;
+      }
       if (!compareEnabled) return;
       draggingCompare = true;
       stage.setPointerCapture(e.pointerId);

@@ -133,6 +133,30 @@
                 </div>
                 <span id="compare-tag-before" class="compare-tag compare-tag-before">Original</span>
                 <span id="compare-tag-after" class="compare-tag compare-tag-after">Ergebnis</span>
+                <!-- Interaktiver Crop-Rahmen (nur im Zuschneide-Modus aktiv) -->
+                <div id="crop-overlay" class="crop-overlay hidden">
+                  <div id="crop-box" class="crop-box">
+                    <span class="crop-handle crop-nw" data-crop-handle="nw"></span>
+                    <span class="crop-handle crop-ne" data-crop-handle="ne"></span>
+                    <span class="crop-handle crop-sw" data-crop-handle="sw"></span>
+                    <span class="crop-handle crop-se" data-crop-handle="se"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Crop-Leiste (nur im Zuschneide-Modus sichtbar) -->
+            <div id="crop-toolbar" class="crop-toolbar hidden">
+              <div class="stage-toolbar-group">
+                <button type="button" class="ed-btn ed-btn-small ed-btn-active" data-crop-ratio="free" id="crop-r-free">Frei</button>
+                <button type="button" class="ed-btn ed-btn-small" data-crop-ratio="1.3333">4:3</button>
+                <button type="button" class="ed-btn ed-btn-small" data-crop-ratio="1.5">3:2</button>
+                <button type="button" class="ed-btn ed-btn-small" data-crop-ratio="1.7778">16:9</button>
+                <button type="button" class="ed-btn ed-btn-small" data-crop-ratio="1">1:1</button>
+              </div>
+              <div class="stage-toolbar-group">
+                <button type="button" id="btn-crop-cancel" class="ed-btn ed-btn-small">Abbrechen</button>
+                <button type="button" id="btn-crop-apply" class="ed-btn ed-btn-small ed-btn-primary">Anwenden</button>
               </div>
             </div>
 
@@ -140,6 +164,12 @@
               <div class="stage-toolbar-group">
                 <button type="button" id="btn-new-file" class="ed-btn ed-btn-small">
                   📁 <span id="btn-new-file-label">Neues Bild</span>
+                </button>
+                <button type="button" id="btn-crop" class="ed-btn ed-btn-small">
+                  ✂ <span id="btn-crop-label">Zuschneiden</span>
+                </button>
+                <button type="button" id="btn-crop-reset" class="ed-btn ed-btn-small hidden">
+                  ↺ <span id="btn-crop-reset-label">Zuschnitt zurücksetzen</span>
                 </button>
                 <button type="button" id="btn-compare" class="ed-btn ed-btn-small ed-btn-active">
                   ⇄ <span id="btn-compare-label">Vorher / Nachher</span>
@@ -191,6 +221,14 @@
               <input id="s-straighten" type="range" min="-15" max="15" step="0.5" value="0" class="ed-slider" />
             </div>
             <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-can-curve">Dosenkrümmung</span><span id="s-can-curve-val" class="slider-val">0</span></div>
+              <input id="s-can-curve" type="range" min="-100" max="100" step="1" value="0" class="ed-slider" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row"><span id="lbl-keystone">Perspektive (Trapez)</span><span id="s-keystone-val" class="slider-val">0</span></div>
+              <input id="s-keystone" type="range" min="-60" max="60" step="1" value="0" class="ed-slider" />
+            </div>
+            <div class="slider-row">
               <div class="slider-label-row"><span id="lbl-brightness">Helligkeit</span><span id="s-brightness-val" class="slider-val">0</span></div>
               <input id="s-brightness" type="range" min="-60" max="60" value="0" class="ed-slider" />
             </div>
@@ -209,7 +247,12 @@
           </div>
 
           <div class="ctrl-section">
-            <div class="ctrl-heading"><span id="sec-color">Farbbalance (Cyan-Stich)</span></div>
+            <div class="ctrl-heading">
+              <span id="sec-color">Farbbalance (Cyan-Stich)</span>
+              <button type="button" id="btn-eyedropper" class="ed-btn ed-btn-small eyedropper-btn" title="Neutrale Fläche anklicken">
+                💧 <span id="btn-eyedropper-label">Pipette</span>
+              </button>
+            </div>
             <div class="slider-row">
               <div class="slider-label-row"><span id="lbl-temp">Wärme (Blau ↔ Gelb)</span><span id="s-temp-val" class="slider-val">12</span></div>
               <input id="s-temp" type="range" min="-80" max="80" value="12" class="ed-slider" />
