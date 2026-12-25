@@ -48,6 +48,9 @@
       navMap: "Karte",
       navGallery: "Galerie",
       navEditor: "Umwandler",
+      navSubmit: "Einreichen",
+      ctaTitle: "Dein Bild fehlt hier?",
+      ctaSub: "Solargrafie oder laufende Kamera direkt zur Prüfung einreichen.",
       heroBadge: "Highlight · Längste Belichtung",
       heroEyebrow: "Ausgewähltes Werk",
       showOnMap: "Auf der Karte zeigen",
@@ -105,6 +108,9 @@
       navMap: "Map",
       navGallery: "Gallery",
       navEditor: "Converter",
+      navSubmit: "Submit",
+      ctaTitle: "Missing your photo here?",
+      ctaSub: "Submit your solarigraph or active camera for review.",
       heroBadge: "Highlight · Longest exposure",
       heroEyebrow: "Featured work",
       showOnMap: "Show on map",
@@ -162,6 +168,9 @@
       navMap: "Carte",
       navGallery: "Galerie",
       navEditor: "Convertisseur",
+      navSubmit: "Proposer",
+      ctaTitle: "Votre photo manque ici ?",
+      ctaSub: "Proposez votre solarigraphie ou appareil actif.",
       heroBadge: "À la une · Plus longue pose",
       heroEyebrow: "Œuvre mise en avant",
       showOnMap: "Voir sur la carte",
@@ -217,6 +226,9 @@
       navMap: "Mappa",
       navGallery: "Galleria",
       navEditor: "Convertitore",
+      navSubmit: "Invia",
+      ctaTitle: "Manca la tua foto qui?",
+      ctaSub: "Invia la tua solargrafia o camera attiva per la revisione.",
       heroBadge: "In evidenza · Posa più lunga",
       heroEyebrow: "Opera selezionata",
       showOnMap: "Mostra sulla mappa",
@@ -272,6 +284,9 @@
       navMap: "Мапа",
       navGallery: "Галерея",
       navEditor: "Конвертер",
+      navSubmit: "Додати",
+      ctaTitle: "Вашого фото ще немає?",
+      ctaSub: "Надішліть солярографію або активну камеру на перевірку.",
       heroBadge: "Вибране · Найдовша експозиція",
       heroEyebrow: "Робота в центрі уваги",
       showOnMap: "Показати на мапі",
@@ -327,6 +342,9 @@
       navMap: "Карта",
       navGallery: "Галерея",
       navEditor: "Конвертер",
+      navSubmit: "Добавить",
+      ctaTitle: "Вашего фото здесь ещё нет?",
+      ctaSub: "Отправьте солярографию или активную камеру на проверку.",
       heroBadge: "Выбор · Самая длинная выдержка",
       heroEyebrow: "Работа в центре внимания",
       showOnMap: "Показать на карте",
@@ -382,6 +400,9 @@
       navMap: "Mapa",
       navGallery: "Galería",
       navEditor: "Conversor",
+      navSubmit: "Enviar",
+      ctaTitle: "¿Falta tu foto aquí?",
+      ctaSub: "Envía tu solargrafía o cámara activa para revisión.",
       heroBadge: "Destacada · Mayor exposición",
       heroEyebrow: "Obra destacada",
       showOnMap: "Ver en el mapa",
@@ -649,6 +670,7 @@
       "nav-map-text": "navMap",
       "nav-gallery-text": "navGallery",
       "nav-editor-text": "navEditor",
+      "nav-submit-text": "navSubmit",
       "hero-badge-text": "heroBadge",
       "hero-eyebrow": "heroEyebrow",
       "kpi-photos-lbl": "kpiPhotos",
@@ -953,6 +975,17 @@
 
       frag.appendChild(card);
     });
+
+    // Einladende Abschluss-Kachel "Solargrafie einreichen"
+    const cta = document.createElement("a");
+    cta.href = "einreichen.html";
+    cta.className = "gallery-cta-card";
+    cta.innerHTML = `
+      <span class="gallery-cta-plus" aria-hidden="true">+</span>
+      <span class="gallery-cta-title">${escapeHtml(t("ctaTitle"))}</span>
+      <span class="gallery-cta-sub">${escapeHtml(t("ctaSub"))}</span>
+    `;
+    frag.appendChild(cta);
 
     grid.appendChild(frag);
   }
