@@ -2473,6 +2473,7 @@ body.impressum-page {
 }
 
 .admin-bottom-nav .nav-item {
+  position: relative;
   background: none;
   border: none;
   color: var(--color-text-muted);
@@ -2481,9 +2482,27 @@ body.impressum-page {
   align-items: center;
   gap: 4px;
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.65rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  min-width: 52px;
   cursor: pointer;
-  padding: 8px;
+  padding: 6px 4px;
+}
+.mobile-nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #0b0f17;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 .admin-bottom-nav .nav-item.active {
   color: var(--color-primary);
@@ -2549,9 +2568,13 @@ body.impressum-page {
     height: 70px;
     background: var(--color-surface);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
+    overflow-x: auto;
+    gap: 2px;
+    padding: 0 6px;
     z-index: 9999;
+    -webkit-overflow-scrolling: touch;
   }
 
   .admin-main-content {

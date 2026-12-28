@@ -22,6 +22,7 @@ const tabSubmissions = document.getElementById("tab-submissions");
 const tabBtnSubmissions = document.getElementById("tab-btn-submissions");
 const submissionsList = document.getElementById("submissions-list");
 const submissionsBadge = document.getElementById("submissions-badge");
+const mobileSubmissionsBadge = document.getElementById("mobile-submissions-badge");
 const btnRefreshSubmissions = document.getElementById("btn-refresh-submissions");
 const countriesList = document.getElementById("countries-list");
 const countryFormContainer = document.getElementById("country-form-container");
@@ -446,6 +447,7 @@ async function updateUI(session) {
       dashboardContainer.classList.remove("hidden");
       userEmailSpan.textContent = `${currentUserEmail} (${currentUserRole})`;
       loadSolargrafien();
+      if (typeof loadSubmissions === "function") loadSubmissions();
     } catch (err) {
       if (runId !== updateUIRunId) return;
       console.error("Rollen-Check fehlgeschlagen:", err.message);
@@ -1810,6 +1812,10 @@ async function loadSubmissions() {
     if (submissionsBadge) {
       submissionsBadge.textContent = String(pendingCount);
       submissionsBadge.style.display = pendingCount > 0 ? "inline-block" : "none";
+    }
+    if (mobileSubmissionsBadge) {
+      mobileSubmissionsBadge.textContent = String(pendingCount);
+      mobileSubmissionsBadge.style.display = pendingCount > 0 ? "inline-block" : "none";
     }
     renderSubmissionsList(rows);
   } catch (err) {
